@@ -1,0 +1,10 @@
+dist/
+node_modules/
+.DS_Store
+.next/
+*.tsbuildinfo
+playwright-report/
+test-results/
+.env*
+!.env.example
+next-env.d.ts
