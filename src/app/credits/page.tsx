@@ -1,0 +1,8 @@
+import { PolicyPage } from '../../components/PolicyPage';
+export const metadata = { title: 'Credits & licenses' };
+export default function Page() { return <PolicyPage title="Built on good work." intro="A few of the people, projects, and reference materials behind Raise Drills.">
+  <h2>Author</h2><p>Design and development by <a href="https://www.linkedin.com/in/jaume-nicolau-prohens-9785465a/" target="_blank" rel="noreferrer">Jaume Nicolau Prohens</a>.</p>
+  <h2>Dygma and Bazecor</h2><p>The country-language key legends are derived from <a href="https://github.com/Dygmalab/Bazecor/tree/0decf36">Bazecor 1.10.0, revision 0decf36</a>, by Dygma and contributors. The derived reference data is licensed under GPL-3.0-only. The original copyright and license terms continue to apply.</p><p><a href="/licenses/GPL-3.0.txt">Read the GPL version 3 license</a> · <a href="/reference-data/languages.json">Language reference data</a> · <a href="/reference-data/bazecor-notes.md">Source and derivation notes</a></p>
+  <p>The Raise 2 keyboard visualization uses geometry measured from Dygma’s printable keyboard guide, as documented in the source notes. Keyboard names and shapes identify the hardware being practiced.</p>
+  <h2>Interface and framework</h2><p>Built with Next.js and React (MIT licenses), Lucide icons (ISC), and locally served Space Grotesk and DM Sans fonts (SIL Open Font License). Their license notices are available below.</p><p><a href="/licenses/next.txt">Next.js</a> · <a href="/licenses/react.txt">React</a> · <a href="/licenses/lucide.txt">Lucide</a> · <a href="/licenses/space-grotesk.txt">Space Grotesk</a> · <a href="/licenses/dm-sans.txt">DM Sans</a></p>
+</PolicyPage>; }
