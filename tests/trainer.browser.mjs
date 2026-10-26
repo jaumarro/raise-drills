@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { chromium } from '@playwright/test';
+
+const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
+const bundle = JSON.parse(await read('layouts/raise2-stock.json'));
+const source = [
+  `const LEGENDS=${await read('reference/bazecor/languages.json')};`,
+  `const markup=${await read('src/trainer/markup.json')};`,
+  (await read('src/trainer/persistence.mjs')).replaceAll('export ', ''),
+  (await read('src/core/domain/layout.mjs')).replaceAll('export ', ''),
+  (await read('src/trainer/engine.js')).replace(/^import .*;$/gm, '').replace('export function mountTrainer', 'function mountTrainer'),
+].join('\n');
+const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'chrome', headless: true });
+try {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('https://trainer.test/**', route => route.fulfill({ contentType: 'text/html', body: '<button id="outside">Outside</button><main class="trainer" id="root"></main><main class="trainer" id="preview"></main>' }));
+  await page.goto('https://trainer.test/');
+  await page.addStyleTag({ content: await read('src/trainer/trainer.css') });
+  await page.addScriptTag({ content: source });
+  await page.evaluate(data => { window.data = data; Math.random = () => 0; window.dispose = mountTrainer(document.querySelector('#root'), data); }, bundle);
+  const stage = page.locator('#root [data-trainer-id="stage"]');
+  assert.match(await page.locator('#root [data-trainer-id="layoutName"]').innerText(), /94 drillable keys/);
+  await page.locator('#root [data-layer="1"]').click();
+  assert.match(await page.locator('#root [data-trainer-id="board"]').innerText(), /KP 7/);
+  await page.locator('#root [data-layer="2"]').click();
+  assert.match(await page.locator('#root [data-trainer-id="board"]').innerText(), /F12/);
+  await stage.focus();
+  await page.keyboard.press('Tab');
+  assert.equal(await stage.evaluate(el => el === document.activeElement), false);
+  await page.keyboard.press('1');
+  assert.equal(await page.evaluate(() => localStorage.getItem('raise.stats.v1')), null);
+  await stage.focus();
+  await page.evaluate(() => { const el = document.querySelector('#root [data-trainer-id="stage"]'); for(let i=0;i<3;i++) el.dispatchEvent(new KeyboardEvent('keydown',{code:'Digit1',key:'1',bubbles:true,cancelable:true})); });
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('raise.stats.v1')).keys['Digit1|'].seen), 1);
+  await page.evaluate(() => { dispose(); window.dispose=mountTrainer(document.querySelector('#root'),data,'code'); });
+  await page.evaluate(() => { const el=document.querySelector('#root [data-trainer-id="stage"]'); const text=el.querySelector('.code').textContent; for(const key of text) el.dispatchEvent(new KeyboardEvent('keydown',{code:key==='\n'?'Enter':'KeyX',key,bubbles:true,cancelable:true})); });
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('raise.stats.v1')).code['ts:0'].seen), 1);
+  await page.evaluate(() => { dispose(); window.dispose=mountTrainer(document.querySelector('#root'),data,'chords'); const el=document.querySelector('#root [data-trainer-id="stage"]'); for(let i=0;i<3;i++) el.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyA',key:'A',metaKey:true,shiftKey:true,bubbles:true,cancelable:true})); });
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('raise.stats.v1')).chords['editor:Find action'].seen), 1);
+  await page.evaluate(() => { dispose(); window.dispose=mountTrainer(document.querySelector('#root'),data,'nav'); const el=document.querySelector('#root [data-trainer-id="stage"]'); for(let i=0;i<8;i++) el.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowRight',key:'ArrowRight',bubbles:true,cancelable:true})); });
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('raise.stats.v1')).nav['ts:0'].seen), 1);
+  await page.evaluate(() => { dispose(); document.querySelector('#outside').focus(); window.dispose=mountTrainer(document.querySelector('#preview'),data,'keys',true); });
+  assert.equal(await page.locator('#outside').evaluate(el => el === document.activeElement), true);
+  const snapshot = await page.locator('#preview [data-trainer-id="board"]').innerHTML();
+  await page.keyboard.press('a');
+  assert.equal(await page.locator('#preview [data-trainer-id="board"]').innerHTML(), snapshot);
+  await page.locator('#preview [data-trainer-id="calib"]').click();
+  assert.equal(await page.locator('#preview [data-trainer-id="stage"]').isVisible(), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#preview [data-trainer-id="stage"]').isVisible(), false);
+  await page.evaluate(() => { dispose(); localStorage.setItem('raise.prefs.v1',JSON.stringify({learned:null,thumbMap:{'left-top-outer':999},langs:42})); localStorage.setItem('raise.stats.v1',JSON.stringify({keys:{'Digit1|':{box:'<img>',seen:'evil'}}})); data.neuron.layers[0].name='<img src=x onerror="window.injected=true">'; window.dispose=mountTrainer(document.querySelector('#root'),data); window.disposePreview=mountTrainer(document.querySelector('#preview'),data,'keys',true); });
+  assert.equal(await page.locator('.trainer img').count(), 0);
+  assert.equal(await page.locator('.trainer [id]').count(), 0);
+  await page.evaluate(() => { dispose(); disposePreview(); window.dispatchEvent(new Event('resize')); window.dispatchEvent(new Event('blur')); });
+  await page.waitForTimeout(400);
+  assert.equal(await page.locator('#root').innerHTML(), '');
+  assert.equal(await page.locator('#preview').innerHTML(), '');
+  assert.deepEqual(errors, []);
+  console.log('Trainer browser checks passed: 94 outputs, layers, all modes, focus, no double scoring, preview, calibration cancel, corrupt storage, safe strings, cleanup.');
+} finally { await browser.close(); }
