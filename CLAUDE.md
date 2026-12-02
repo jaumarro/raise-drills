@@ -32,7 +32,7 @@ pnpm build:legacy    # original single-file trainer -> dist/index.html
 - Nothing about a specific layout is hard-coded except the bundled demo.
 - The Raise 2 board is drawn from geometry measured off Dygma's printable PDF (`RAISE_GEOM_*`, key units). Other models use Bazecor's drawing (`BAZECOR_GEOM`) scaled from its 77.5 px unit.
 - Which matrix slot sits under which thumb cap is fixed by the board's wiring per Raise generation (`RAISE_SLOTS` / `RAISE_LOWER_SLOT`) and matches Bazecor's drawing. Don't add a calibration step for it.
-- Browser storage keys: `raise.stats.v1` (leitner boxes), `raise.history.v1` (weekly practice history), `raise.prefs.v1` (languages, legend, learned glyphs, shape override), `raise.layout.v1` (last loaded export), plus `raise.*` UI preferences.
+- Browser storage keys: `raise.stats.v1` (leitner boxes), `raise.history.v1` (daily practice history), `raise.prefs.v1` (languages, legend, learned glyphs, shape override), `raise.layout.v1` (last loaded export), plus `raise.*` UI preferences.
 - Never commit a personal Bazecor export: macros can contain private text.
 
 ## Conventions
