@@ -5,6 +5,7 @@ import { validateExport } from '../core/domain/layout.mjs';
 import { HISTORY_KEY, emptyHistory, sanitizeHistory, logDrillResult, logKeyPress, logMastery } from '../core/domain/history.mjs';
 import { PROSE_LINES } from '../prose.js';
 import { detectPlatform, chordsFor, chordLabel, editingKeys, heldModifiers } from './platform.mjs';
+import { snippetFileName, syntaxClasses } from './syntax.mjs';
 
 const PROSE_ITEMS=PROSE_LINES.map((text,i)=>({id:'prose:'+i,text}));
 
@@ -854,22 +855,57 @@ function handleKeysMode(e){
 /* prose and code share one typing loop */
 function nextTyping(kind,pool){
   const item=weighted(kind,pool);
-  current={kind,id:item.id,target:item.text,buf:'',cur:0,errors:0,keys:0};
+  current={kind,id:item.id,lang:item.lang,target:item.text,buf:'',cur:0,errors:0,keys:0};
   renderCode(); showBoard(null);
 }
-function renderCode(){
-  const {kind,target,buf,cur}=current; let html='';
-  const n=Math.max(target.length,buf.length);
+function typedCells(){
+  const {kind,target,buf,cur,lang}=current;
+  const tints=kind==='code'?syntaxClasses(target,lang):[];
+  const n=Math.max(target.length,buf.length); const cells=[];
   for(let i=0;i<n;i++){
-    const t=target[i], b=buf[i]; let cls;
-    if(b===undefined){cls='pending';} else if(t===undefined){cls='extra';} else {cls=b===t?'ok':'bad';}
-    if(i===cur){cls+=' cur';}
-    const ch=(b??t); html+=`<span class="${cls}">${escapeHtml(ch===' '?' ':ch)}</span>`;
+    const t=target[i], b=buf[i]; const cls=[];
+    if(b===undefined){cls.push('pending');} else if(t===undefined){cls.push('extra');} else {cls.push(b===t?'ok':'bad');}
+    if((b===undefined||b===t)&&tints[i]){cls.push('t-'+tints[i]);}
+    const ch=(b??t);
+    if(ch==='\n'){cls.push('nl');}
+    if(i===cur){cls.push('cur');}
+    cells.push({ch,caret:i===cur,html:`<span class="${cls.join(' ')}">${escapeHtml(ch)}</span>`});
   }
-  if(cur>=n){html+='<span class="cur"> </span>';}
-  const eyebrow=kind==='prose'?'type the sentence':'type the line';
-  const textClass=kind==='prose'?'code prose':'code';
-  stage.innerHTML=`<div class="eyebrow"><span>${eyebrow}</span></div><div class="${textClass}">${html}</div><div class="hint">backspace, ⌥⌫ word, ⌘⌫ line, arrows all work. Done when the buffer matches.</div>`;
+  if(cur>=n){cells.push({ch:'',caret:true,html:'<span class="cur"> </span>'});}
+  return cells;
+}
+function gutterNumber(line,i){
+  const cls=line.some(cell=>cell.caret)?' class="caret-line"':'';
+  return `<span${cls}>${i+1}</span>`;
+}
+function editorHtml(cells,lang,textClass){
+  const lines=[[]];
+  for(const cell of cells){ lines[lines.length-1].push(cell); if(cell.ch==='\n'){lines.push([]);} }
+  const code=lines.map(line=>`<div class="code-line">${line.map(cell=>cell.html).join('')}</div>`).join('');
+  const gutter=lines.map(gutterNumber).join('');
+  const langName=LANGS.find(([id])=>id===lang)?.[1]??'';
+  const tab=`<div class="editor-tabs"><span class="editor-tab">${snippetFileName(lang)}</span><span class="editor-lang">${langName}</span></div>`;
+  return `<div class="editor ${textClass}-editor">${tab}<div class="editor-body"><div class="editor-gutter" aria-hidden="true">${gutter}</div><div class="editor-scroll"><div class="${textClass}">${code}</div></div></div></div>`;
+}
+/* Lines don't wrap and each render resets the scroll, so put the marked cells back in view with room to the right. */
+function keepInView(selector){
+  const scroller=stage.querySelector('.editor-scroll');
+  const marks=scroller?[...scroller.querySelectorAll(selector)]:[];
+  if(!scroller||!marks.length){return;}
+  const left=Math.min(...marks.map(mark=>mark.offsetLeft));
+  const right=Math.max(...marks.map(mark=>mark.offsetLeft+mark.offsetWidth));
+  const lead=scroller.clientWidth/4;
+  scroller.scrollLeft=Math.max(0,Math.min(left-lead/2,right+lead-scroller.clientWidth));
+}
+function renderCode(){
+  const cells=typedCells();
+  const hint='<div class="hint">backspace, ⌥⌫ word, ⌘⌫ line, arrows all work. Done when the buffer matches.</div>';
+  if(current.kind==='prose'){
+    stage.innerHTML=`<div class="eyebrow"><span>type the sentence</span></div><div class="code prose">${cells.map(cell=>cell.html).join('')}</div>${hint}`;
+    return;
+  }
+  stage.innerHTML=`<div class="eyebrow"><span>type the line</span></div>${editorHtml(cells,current.lang,'code')}${hint}`;
+  keepInView('.cur');
 }
 function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function editBuffer(st,e){

@@ -12,6 +12,7 @@ const source = [
   (await read('src/core/domain/history.mjs')).replaceAll('export ', ''),
   (await read('src/prose.js')).replace('export const', 'const'),
   (await read('src/trainer/platform.mjs')).replaceAll('export ', ''),
+  (await read('src/trainer/syntax.mjs')).replaceAll('export ', ''),
   (await read('src/trainer/engine.js')).replace(/^import .*;$/gm, '').replace('export function mountTrainer', 'function mountTrainer'),
 ].join('\n');
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'chrome', headless: true });
