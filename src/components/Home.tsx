@@ -5,6 +5,7 @@ import { ArrowDown, ArrowRight, Braces, Command, CornerDownLeft, Crosshair, File
 import { useLayout } from "./LayoutProvider";
 import { Trainer } from "./Trainer";
 import stockLayout from "../../layouts/raise2-stock.json";
+import { DYGMA_DOCS } from "./dygma-docs";
 
 const drills = [
   { key: "1", slug: "keys", name: "Find your keys", subtitle: "KEYS", description: "One key at a time, including symbols on other layers and the thumb keys. The board shows where each one is.", Icon: Crosshair, sample: "A", secondary: "L2", color: "cyan", first: true },
@@ -48,7 +49,7 @@ export function Home() {
 
 function SetupSteps() {
   return (
-        <ol className="setup-steps"><li><span className="step-number">01</span><div><h3>Export from Bazecor</h3><p>Open Preferences, then Backup, and save the JSON file.</p></div><FileJson size={21} aria-hidden="true" /></li><li><span className="step-number">02</span><div><h3>Load it here</h3><p>Drop the file on My layout. It stays in this browser.</p></div><Layers3 size={21} aria-hidden="true" /></li><li><span className="step-number">03</span><div><h3>Practice a few minutes a day</h3><p>Short, regular sessions work better than one long one.</p></div><CornerDownLeft size={21} aria-hidden="true" /></li></ol>
+        <ol className="setup-steps"><li><span className="step-number">01</span><div><h3>Export from Bazecor</h3><p>Open Preferences, then Backups, and press Export Backup. <a href={DYGMA_DOCS.backups} target="_blank" rel="noopener noreferrer">Dygma’s guide</a></p></div><FileJson size={21} aria-hidden="true" /></li><li><span className="step-number">02</span><div><h3>Load it here</h3><p>Drop the file on My layout. It stays in this browser.</p></div><Layers3 size={21} aria-hidden="true" /></li><li><span className="step-number">03</span><div><h3>Practice a few minutes a day</h3><p>Short, regular sessions work better than one long one.</p></div><CornerDownLeft size={21} aria-hidden="true" /></li></ol>
   );
 }
 

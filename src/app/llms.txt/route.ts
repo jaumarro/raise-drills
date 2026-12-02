@@ -1,5 +1,6 @@
 import { DRILLS, type DrillMode } from '../../core/domain/training';
 import { SITE_NAME, SITE_URL } from '../site';
+import { DYGMA_DOCS } from '../../components/dygma-docs';
 
 export const dynamic = 'force-static';
 
@@ -19,7 +20,7 @@ function body(): string {
 
 - No account and no install. Everything runs in the browser.
 - Without a backup, the drills use Dygma's stock Raise 2 layout.
-- An imported Bazecor backup (Preferences, then Backup, saved as JSON) stays in the browser's local storage and is never uploaded.
+- An imported Bazecor backup (in Bazecor: Preferences > Backups > Export Backup) stays in the browser's local storage and is never uploaded.
 - Scoring uses what the keyboard sends, so macros, superkeys and layer holds count through their output.
 - Independent project, not affiliated with Dygma. Source code is GPL-3.0-only.
 
@@ -30,6 +31,12 @@ ${drills}
 ## Your layout
 
 - [My layout](${SITE_URL}/layout): load a Bazecor backup and see what each key does on every layer. Deleting it brings back the stock layout.
+
+## Dygma documentation
+
+- [How to save and load layers](${DYGMA_DOCS.backups}): exporting a full Bazecor backup with layers, macros and superkeys.
+- [How to create and access layers](${DYGMA_DOCS.layers}): what layers are and how keys reach them.
+- [Dygma Help Center](${DYGMA_DOCS.helpCenter})
 
 ## Optional
 

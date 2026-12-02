@@ -5,6 +5,7 @@ import { describeExport } from '../core/domain/layout.mjs';
 import { Trainer } from './Trainer';
 import { useLayout } from './LayoutProvider';
 import stockLayout from '../../layouts/raise2-stock.json';
+import { DYGMA_DOCS } from './dygma-docs';
 import './layout-flow.css';
 
 function formatSavedAt(value: string | null): string {
@@ -140,7 +141,7 @@ export function LayoutManager() {
         )}
         <details className="export-help">
           <summary>Export a backup from Bazecor</summary>
-          <p>Connect your Raise 2, then open Bazecor Preferences → Backup and export the JSON file.</p>
+          <p>Connect your Raise 2, then in Bazecor open Preferences → Backups and press Export Backup. <a href={DYGMA_DOCS.backups} target="_blank" rel="noopener noreferrer">Dygma’s guide to backups</a></p>
         </details>
       </section>
 
