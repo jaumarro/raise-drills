@@ -3,6 +3,7 @@ import markup from './markup.json';
 import { sanitizePrefs, sanitizeStats, layoutSignature } from './persistence.mjs';
 import { validateExport } from '../core/domain/layout.mjs';
 import { PROSE_LINES } from '../prose.js';
+import { detectPlatform, chordsFor, chordLabel, editingKeys, heldModifiers } from './platform.mjs';
 
 const PROSE_ITEMS=PROSE_LINES.map((text,i)=>({id:'prose:'+i,text}));
 
@@ -13,6 +14,8 @@ const sessionLayoutPrefs=new Map();
 export function mountTrainer(root, exportData, initialMode='keys', preview=false) {
 validateExport(exportData);
 root.innerHTML=markup;
+const platform=detectPlatform(navigator);
+const EDIT=editingKeys(platform);
 const element=id=>root.querySelector('[data-trainer-id="'+id+'"]');
 const abort=new AbortController();
 const timers=new Set();
@@ -638,20 +641,7 @@ addNav('php',`public function store(Request $request): JsonResponse
 
 let lastNavText='';
 
-const CHORDS=[
- ['editor','Find action','⌘⇧A'],['editor','Go to file','⌘⇧O'],['editor','Go to class','⌘O'],['editor','Go to symbol','⌘⌥O'],
- ['editor','Recent files','⌘E'],['editor','Go to declaration','⌘B'],['editor','Reformat code','⌘⌥L'],['editor','Show intentions','⌥Enter'],
- ['editor','Duplicate line','⌘D'],['editor','Toggle comment','⌘/'],['editor','Find in files','⌘⇧F'],
- ['editor','Replace in files','⌘⇧R'],['editor','Run','⌃R'],['editor','Debug','⌃D'],['editor','Terminal','⌥F12'],
- ['editor','File structure','⌘F12'],['editor','Move line up','⇧⌥↑'],['editor','Move line down','⇧⌥↓'],['editor','Extend selection','⌥↑'],
- ['editor','Complete statement','⌘⇧Enter'],['editor','Delete line','⌘Bksp'],['editor','Add next occurrence','⌃G'],['editor','Optimize imports','⌃⌥O'],
- ['editor','Go to line','⌘L'],['editor','Quick docs','F1'],['editor','Parameter info','⌘P'],['editor','Next error','F2'],['editor','Select word','⌥↑'],
- ['terminal','Line start','⌃A'],['terminal','Line end','⌃E'],['terminal','Cut to line start','⌃U'],['terminal','Cut to line end','⌃K'],
- ['terminal','Delete word back','⌃W'],['terminal','History search','⌃R'],['terminal','Clear screen','⌃L'],['terminal','Interrupt','⌃C'],
- ['terminal','End of input','⌃D'],['terminal','Suspend','⌃Z'],['terminal','Word back','⌥B'],['terminal','Word forward','⌥F'],
- ['terminal','Delete word forward','⌥D'],['terminal','Last argument','⌥.'],['terminal','Previous command','⌃P'],['terminal','Undo','⌃⇧-'],
- ['tmux','Split vertical','⌃B','⇧5'],['tmux','Split horizontal','⌃B',"⇧'"],['tmux','Next pane','⌃B','O'],['tmux','Zoom pane','⌃B','Z'],['tmux','New window','⌃B','C'],
-];
+const CHORDS=chordsFor(platform);
 const GLYPH_TO_HID={'Enter':40,'Bksp':42,'Esc':41,'Tab':43,'Space':44,'↑':82,'↓':81,'←':80,'→':79,'/':56,'.':55,'-':45,',':54,"'":52,'[':47,']':48,';':51,'=':46,'`':53};
 function parseChord(str){
   const mods=noMods(); let i=0;
@@ -661,7 +651,7 @@ function parseChord(str){
   else if(rest.length===1&&/[A-Z0-9]/.test(rest)){hid=/[A-Z]/.test(rest)?4+rest.charCodeAt(0)-65:(rest==='0'?39:30+Number(rest)-1);}
   else {hid=GLYPH_TO_HID[rest];}
   const info=HID.get(hid); if(!info){throw new Error('bad chord '+str);}
-  return {info,mods,text:str};
+  return {info,mods,text:chordLabel(platform,str)};
 }
 const CHORD_ITEMS=CHORDS.map(([group,desc,...steps])=>({id:group+':'+desc,group,desc,steps:steps.map(parseChord)}));
 
@@ -850,13 +840,14 @@ function renderCode(){
 }
 function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function editBuffer(st,e){
-  const {buf,cur}=st; const alt=e.altKey, meta=e.metaKey, ctrl=e.ctrlKey;
+  const {buf,cur}=st; const held=heldModifiers(e); const {meta,ctrl}=held;
+  const word=held[EDIT.word], line=EDIT.line!==null&&held[EDIT.line];
   const wordStartBefore=p=>{let i=p;while(i>0&&!/\w/.test(buf[i-1])){i--;}while(i>0&&/\w/.test(buf[i-1])){i--;}return i;};
   const wordEndAfter=p=>{let i=p;while(i<buf.length&&!/\w/.test(buf[i])){i++;}while(i<buf.length&&/\w/.test(buf[i])){i++;}return i;};
-  if(e.code==='Backspace'){ const from=meta?0:alt?wordStartBefore(cur):Math.max(0,cur-1); st.buf=buf.slice(0,from)+buf.slice(cur); st.cur=from; return true; }
-  if(e.code==='Delete'){ const to=alt?wordEndAfter(cur):Math.min(buf.length,cur+1); st.buf=buf.slice(0,cur)+buf.slice(to); return true; }
-  if(e.code==='ArrowLeft'||(ctrl&&e.code==='KeyB')){ st.cur=meta?0:alt?wordStartBefore(cur):Math.max(0,cur-1); return true; }
-  if(e.code==='ArrowRight'||(ctrl&&e.code==='KeyF')){ st.cur=meta?buf.length:alt?wordEndAfter(cur):Math.min(buf.length,cur+1); return true; }
+  if(e.code==='Backspace'){ const from=line?0:word?wordStartBefore(cur):Math.max(0,cur-1); st.buf=buf.slice(0,from)+buf.slice(cur); st.cur=from; return true; }
+  if(e.code==='Delete'){ const to=word?wordEndAfter(cur):Math.min(buf.length,cur+1); st.buf=buf.slice(0,cur)+buf.slice(to); return true; }
+  if(e.code==='ArrowLeft'||(ctrl&&e.code==='KeyB')){ st.cur=line?0:word&&e.code==='ArrowLeft'?wordStartBefore(cur):Math.max(0,cur-1); return true; }
+  if(e.code==='ArrowRight'||(ctrl&&e.code==='KeyF')){ st.cur=line?buf.length:word&&e.code==='ArrowRight'?wordEndAfter(cur):Math.min(buf.length,cur+1); return true; }
   if(e.code==='Home'||(ctrl&&e.code==='KeyA')){st.cur=0;return true;}
   if(e.code==='End'||(ctrl&&e.code==='KeyE')){st.cur=buf.length;return true;}
   if(ctrl&&e.code==='KeyU'){st.buf=buf.slice(cur);st.cur=0;return true;}
@@ -889,10 +880,10 @@ function navMoves(text,pos){
   const wf=p=>{let i=p;while(i<text.length&&!/\w/.test(text[i])){i++;}while(i<text.length&&/\w/.test(text[i])){i++;}return i;};
   return {
     ArrowLeft:Math.max(0,pos-1), ArrowRight:Math.min(text.length,pos+1),
-    'alt+ArrowLeft':wb(pos), 'alt+ArrowRight':wf(pos),
-    'meta+ArrowLeft':lineStart, 'meta+ArrowRight':lineEnd, Home:lineStart, End:lineEnd,
+    [EDIT.word+'+ArrowLeft']:wb(pos), [EDIT.word+'+ArrowRight']:wf(pos),
+    ...(EDIT.line?{[EDIT.line+'+ArrowLeft']:lineStart,[EDIT.line+'+ArrowRight']:lineEnd}:{}), Home:lineStart, End:lineEnd,
     ArrowUp:line>0?posOf(text,line-1,col):0, ArrowDown:line<lines.length-1?posOf(text,line+1,col):text.length,
-    'meta+ArrowUp':0,'meta+ArrowDown':text.length,PageUp:0,PageDown:text.length,
+    [EDIT.documentStart]:0,[EDIT.documentEnd]:text.length,PageUp:0,PageDown:text.length,
   };
 }
 function optimalKeys(text,from,to){
@@ -918,13 +909,15 @@ function renderNav(){
     const body=ch==='\n'?' \n':escapeHtml(ch);
     html+=cls.length?`<span class="${cls.join(' ')}">${body}</span>`:escapeHtml(ch);
   }
-  stage.innerHTML=`<div class="eyebrow"><span>move the cursor to the box</span></div><div class="nav">${html}</div><div class="hint">${keys} keys so far, optimal is <b>${optimal}</b>. Arrows, ⌥ word jumps, ⌘ line and document jumps, Home/End, PgUp/PgDn.</div>`;
+  stage.innerHTML=`<div class="eyebrow"><span>move the cursor to the box</span></div><div class="nav">${html}</div><div class="hint">${keys} keys so far, optimal is <b>${optimal}</b>. ${EDIT.hint}</div>`;
 }
 function handleNavMode(e){
   if(isModifierCode(e.code)){return;}
   e.preventDefault();
   const moves=navMoves(current.text,current.pos);
-  const key=(e.metaKey?'meta+':e.altKey?'alt+':'')+e.code;
+  const held=heldModifiers(e);
+  const prefix=['meta','ctrl','alt'].find(k=>held[k]);
+  const key=prefix?prefix+'+'+e.code:e.code;
   if(!(key in moves)){return;}
   current.pos=moves[key]; current.keys++;
   if(current.pos===current.target){
