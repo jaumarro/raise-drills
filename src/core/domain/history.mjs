@@ -4,10 +4,11 @@ export const HISTORY_KEY = 'raise.history.v1';
 export const HISTORY_DRILLS = ['keys', 'prose', 'code', 'navigate', 'chords'];
 const MAX_DAYS = 730;
 
-// Geometric buckets from 100 ms to about two minutes, stored sparse: a day touches only a few of them.
+// Geometric 5% buckets from 100 ms to about two minutes, stored sparse: a day touches only a few of them.
+// A median moves a whole bucket at a time, so coarser buckets draw visible steps in the charts.
 const BUCKET_FLOOR_MS = 100;
-const BUCKET_RATIO = 1.15;
-const BUCKETS = 52;
+const BUCKET_RATIO = 1.05;
+const BUCKETS = 146;
 
 /** @typedef {'day' | 'week' | 'month'} Resolution */
 /** @typedef {Record<string, number>} TimeBuckets */
