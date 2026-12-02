@@ -638,7 +638,7 @@ let lastNavText='';
 const CHORDS=[
  ['editor','Find action','⌘⇧A'],['editor','Go to file','⌘⇧O'],['editor','Go to class','⌘O'],['editor','Go to symbol','⌘⌥O'],
  ['editor','Recent files','⌘E'],['editor','Go to declaration','⌘B'],['editor','Reformat code','⌘⌥L'],['editor','Show intentions','⌥Enter'],
- ['editor','Rename','⇧F6'],['editor','Duplicate line','⌘D'],['editor','Toggle comment','⌘/'],['editor','Find in files','⌘⇧F'],
+ ['editor','Duplicate line','⌘D'],['editor','Toggle comment','⌘/'],['editor','Find in files','⌘⇧F'],
  ['editor','Replace in files','⌘⇧R'],['editor','Run','⌃R'],['editor','Debug','⌃D'],['editor','Terminal','⌥F12'],
  ['editor','File structure','⌘F12'],['editor','Move line up','⇧⌥↑'],['editor','Move line down','⇧⌥↓'],['editor','Extend selection','⌥↑'],
  ['editor','Complete statement','⌘⇧Enter'],['editor','Delete line','⌘Bksp'],['editor','Add next occurrence','⌃G'],['editor','Optimize imports','⌃⌥O'],
@@ -803,9 +803,11 @@ function next(){
 }
 
 /* keys */
+// The browser keeps these: Tab and Escape leave practice, F6 moves focus to the address bar or another window.
+const RESERVED_CODES=['Tab','Escape','F6'];
 function nextKey(){
   if(!keyItems.length){stage.innerHTML='<div class="desc">No drillable keys in this layout.</div>';return;}
-  const available=keyItems.filter(it=>!it.info.codes.some(code=>code==='Tab'||code==='Escape'));
+  const available=keyItems.filter(it=>!it.info.codes.some(code=>RESERVED_CODES.includes(code)));
   if(!available.length){stage.innerHTML='<div class="desc">This layout only exposes reserved navigation keys. Choose another mode.</div>';return;}
   const item=weighted('keys',available,it=>pickRoute(it).access.length?2:1);
   const route=pickRoute(item);
