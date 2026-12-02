@@ -2,6 +2,7 @@ import LEGENDS from '../../reference/bazecor/languages.json';
 import markup from './markup.json';
 import { sanitizePrefs, sanitizeStats, layoutSignature } from './persistence.mjs';
 import { validateExport } from '../core/domain/layout.mjs';
+import { HISTORY_KEY, emptyHistory, sanitizeHistory, logDrillResult, logKeyPress, logMastery } from '../core/domain/history.mjs';
 import { PROSE_LINES } from '../prose.js';
 import { detectPlatform, chordsFor, chordLabel, editingKeys, heldModifiers } from './platform.mjs';
 
@@ -370,6 +371,30 @@ function record(mode,id,ok,ms){
   if(ok){ s.lat=s.lat?s.lat*0.7+ms*0.3:ms; if(ms<1200){s.box=Math.min(4,s.box+1);} }
   else { s.err++; s.box=0; }
   saveStats();
+}
+
+/* ---------- practice history (weekly) ---------- */
+let history=readHistory();
+function readHistory(){try{return sanitizeHistory(JSON.parse(localStorage.getItem(HISTORY_KEY)||'null'));}catch{return emptyHistory();}}
+function saveHistory(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history));}catch{storageWarning();}}
+function logResult(mode,ms,errors){
+  const drill=mode==='nav'?'navigate':mode;
+  logDrillResult(history,drill,{ms,errors,at:new Date()});
+  saveHistory();
+}
+function masteryCounts(){
+  const counts={new:0,learning:0,mastered:0};
+  for(const item of keyItems){
+    const s=stats.keys?.[item.id];
+    if(!s?.seen){counts.new++;} else if(s.box>=3){counts.mastered++;} else {counts.learning++;}
+  }
+  return counts;
+}
+function logKeysPress(item,route,ok){
+  const at=new Date();
+  logKeyPress(history,{key:modString(item.mods)+glyphFor(item.info),layer:'L'+(route.layer+1),ok,at});
+  logMastery(history,masteryCounts(),at);
+  saveHistory();
 }
 function weighted(mode,list,baseWeight){
   const w=list.map(it=>{const s=stat(mode,it.id);const box=[8,5,3,1.5,1][s.box];const errRate=s.seen?s.err/s.seen:0;return box*(1+errRate*2)*(baseWeight?baseWeight(it):1);});
@@ -780,7 +805,10 @@ function clearPressed(){if(!layout){return;}down.clear();downAt.clear();inferred
 listen(window,'blur',clearPressed);
 listen(stage,'blur',()=>{clearPressed();element('focus-status').textContent='Paused · focus the practice area to continue';});
 listen(stage,'focus',()=>{element('focus-status').textContent='Listening · Tab leaves practice';});
-listen(window,'storage',e=>{if(e.key===STORE||e.key===null){stats=readStats();if(!preview){renderStats(mode);}}});
+listen(window,'storage',e=>{
+  if(e.key===STORE||e.key===null){stats=readStats();if(!preview){renderStats(mode);}}
+  if(e.key===HISTORY_KEY||e.key===null){history=readHistory();}
+});
 const resizeObserver=typeof ResizeObserver==='undefined'?null:new ResizeObserver(()=>{if(layout){paint();}});
 resizeObserver?.observe(root);
 function focusPractice(){if(!preview){stage.focus({preventScroll:true});}}
@@ -804,7 +832,7 @@ function nextKey(){
   if(!available.length){stage.innerHTML='<div class="desc">This layout only exposes reserved navigation keys. Choose another mode.</div>';return;}
   const item=weighted('keys',available,it=>pickRoute(it).access.length?2:1);
   const route=pickRoute(item);
-  current={kind:'keys',item,route};
+  current={kind:'keys',item,route,misses:0};
   const access=[...new Set(route.access.map(a=>{const lab=keyLabel(layout,layout.layers[layout.defaultLayer].keys[a.pos]);return `${a.how} <b>${escapeHtml(lab.main)}</b>`;}))].join(' or ');
   const layerBadge=route.access.length&&hintsOn()?`<span class="badge layer">${escapeHtml(layout.layers[route.layer].name)}</span><span>${access}</span>`:'';
   stage.innerHTML=`<div class="eyebrow"><span>press</span>${layerBadge}</div><div class="prompt-big">${escapeHtml(modString(item.mods)+glyphFor(item.info))}</div><div class="hint">${item.routes.length>1?item.routes.length+' places on the board':''}</div>`;
@@ -814,8 +842,9 @@ function handleKeysMode(e){
   if(isModifierCode(e.code)||e.repeat){return;}
   e.preventDefault();
   const ms=performance.now()-startedAt;
-  if(eventMatches(e,current.item.info,current.item.mods)){ record('keys',current.item.id,true,ms); session.done++; session.lats.push(ms); flash('ok'); advance(180); }
-  else { record('keys',current.item.id,false,ms); session.errors++; flash('bad'); }
+  const {item,route}=current;
+  if(eventMatches(e,item.info,item.mods)){ record('keys',item.id,true,ms); logKeysPress(item,route,true); logResult('keys',ms,current.misses); session.done++; session.lats.push(ms); flash('ok'); advance(180); }
+  else { record('keys',item.id,false,ms); logKeysPress(item,route,false); current.misses++; session.errors++; flash('bad'); }
 }
 
 /* prose and code share one typing loop */
@@ -866,7 +895,7 @@ function handleCodeMode(e){
   renderCode();
   if(current.buf===current.target){
     const ms=performance.now()-startedAt; const clean=current.errors===0;
-    record(current.kind,current.id,clean,ms); session.done++; session.errors+=current.errors; session.lats.push(ms); flash('ok'); advance(300);
+    record(current.kind,current.id,clean,ms); logResult(current.kind,ms,current.errors); session.done++; session.errors+=current.errors; session.lats.push(ms); flash('ok'); advance(300);
   }
 }
 
@@ -924,7 +953,7 @@ function handleNavMode(e){
     const ms=performance.now()-startedAt; session.done++; session.lats.push(ms); session.keys+=current.keys; session.optimal+=current.optimal;
     const clean=current.keys<=current.optimal*1.5;
     if(!clean){session.errors++;}
-    record('nav',current.id,clean,ms);
+    record('nav',current.id,clean,ms); logResult('nav',ms,clean?0:1);
     renderNav(); flash('ok'); advance(350); return;
   }
   renderNav();
@@ -933,7 +962,7 @@ function handleNavMode(e){
 /* chords */
 function nextChord(){
   const item=weighted('chords',CHORD_ITEMS);
-  current={kind:'chords',item,step:0};
+  current={kind:'chords',item,step:0,misses:0};
   renderChord();
 }
 function renderChord(){
@@ -949,9 +978,9 @@ function handleChordMode(e){
   const s=current.item.steps[current.step]; const ms=performance.now()-startedAt;
   if(eventMatches(e,s.info,s.mods)){
     current.step++;
-    if(current.step>=current.item.steps.length){ record('chords',current.item.id,true,ms); session.done++; session.lats.push(ms); flash('ok'); advance(200); }
+    if(current.step>=current.item.steps.length){ record('chords',current.item.id,true,ms); logResult('chords',ms,current.misses); session.done++; session.lats.push(ms); flash('ok'); advance(200); }
     else {renderChord();}
-  } else { record('chords',current.item.id,false,ms); session.errors++; current.step=0; flash('bad'); renderChord(); }
+  } else { record('chords',current.item.id,false,ms); current.misses++; session.errors++; current.step=0; flash('bad'); renderChord(); }
 }
 
 /* ---------- wiring ---------- */
@@ -982,7 +1011,7 @@ element('tabs').addEventListener('click',e=>{
   mode=b.dataset.mode; Object.assign(session,{done:0,errors:0,lats:[],keys:0,optimal:0}); renderLangs(); next(); focusPractice();
 });
 element('hints').addEventListener('change',()=>{refresh();focusPractice();});
-element('reset').addEventListener('click',()=>{stats={};saveStats();Object.assign(session,{done:0,errors:0,lats:[],keys:0,optimal:0});next();focusPractice();});
+element('reset').addEventListener('click',()=>{stats={};saveStats();history=emptyHistory();saveHistory();Object.assign(session,{done:0,errors:0,lats:[],keys:0,optimal:0});next();focusPractice();});
 element('capture').addEventListener('click',async()=>{
   if(ownsCapture){releaseCapture();focusPractice();return;}
   try{
