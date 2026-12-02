@@ -60,7 +60,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link className="brand" href="/"><BrandMark />Raise Drills</Link>
         <nav className="primary-nav" aria-label="Main navigation">
           <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>Home</Link>
-          <Link href="/#drills" aria-current={isPractice ? "page" : undefined}>Practice</Link>
+          <Link href="/practice/keys" aria-current={isPractice ? "page" : undefined}>Practice</Link>
           <Link href="/layout" aria-current={pathname === "/layout" ? "page" : undefined}>My layout <kbd>L</kbd></Link>
           <Link href="/progress" aria-current={pathname === "/progress" ? "page" : undefined}>My progress <kbd>P</kbd></Link>
         </nav>
