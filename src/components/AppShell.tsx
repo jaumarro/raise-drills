@@ -45,10 +45,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="site-shell">
       <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="site-header">
-        <Link className="brand" href="/" aria-label="Raise Drills home">
-          <span className="brand-symbol" aria-hidden="true"><i /><i /><i /></span>
-          <span>raise<span className="brand-light">drills</span><span className="brand-dot">.</span></span>
-        </Link>
+        <Link className="brand" href="/">Raise Drills</Link>
         <nav className="primary-nav" aria-label="Main navigation">
           <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>Home</Link>
           <Link href="/#drills" aria-current={isPractice ? "page" : undefined}>Practice</Link>
