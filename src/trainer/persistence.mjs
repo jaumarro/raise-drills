@@ -4,7 +4,7 @@ const finite = (value, fallback = 0) => typeof value === 'number' && Number.isFi
 export function sanitizeStats(value) {
   const clean = {};
   if (!record(value)) return clean;
-  for (const mode of ['keys', 'code', 'nav', 'chords']) {
+  for (const mode of ['keys', 'prose', 'code', 'nav', 'chords']) {
     if (!record(value[mode])) continue;
     clean[mode] = Object.create(null);
     for (const [id, entry] of Object.entries(value[mode])) {

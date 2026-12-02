@@ -2,6 +2,9 @@ import LEGENDS from '../../reference/bazecor/languages.json';
 import markup from './markup.json';
 import { sanitizePrefs, sanitizeStats, layoutSignature } from './persistence.mjs';
 import { validateExport } from '../core/domain/layout.mjs';
+import { PROSE_LINES } from '../prose.js';
+
+const PROSE_ITEMS=PROSE_LINES.map((text,i)=>({id:'prose:'+i,text}));
 
 const sessionLayoutPrefs=new Map();
 
@@ -707,7 +710,7 @@ element('langs').addEventListener('click',e=>{
   if(act.has(id)){ if(act.size===1){return;} act.delete(id); } else { act.add(id); }
   prefs.langs=[...act]; savePrefs(); renderLangs(); next(); focusPractice();
 });
-function poolSize(m){ if(m==='keys'){return keyItems.length;} if(m==='code'){return codePool().length;} if(m==='chords'){return CHORD_ITEMS.length;} if(m==='nav'){return navPool().length;} return 0; }
+function poolSize(m){ if(m==='keys'){return keyItems.length;} if(m==='prose'){return PROSE_ITEMS.length;} if(m==='code'){return codePool().length;} if(m==='chords'){return CHORD_ITEMS.length;} if(m==='nav'){return navPool().length;} return 0; }
 
 function eventMatches(e,info,mods){
   if(!info.codes.includes(e.code)){return false;}
@@ -797,7 +800,7 @@ function next(){
   cancelTransition();
   if(preview){return;}
   current=null; stage.innerHTML='';
-  if(mode==='keys'){nextKey();} else if(mode==='code'){nextCode();} else if(mode==='nav'){nextNav();} else {nextChord();}
+  if(mode==='keys'){nextKey();} else if(mode==='prose'){nextTyping('prose',PROSE_ITEMS);} else if(mode==='code'){nextTyping('code',codePool());} else if(mode==='nav'){nextNav();} else {nextChord();}
   startedAt=performance.now();
   renderStats(mode);
 }
@@ -825,14 +828,14 @@ function handleKeysMode(e){
   else { record('keys',current.item.id,false,ms); session.errors++; flash('bad'); }
 }
 
-/* code */
-function nextCode(){
-  const item=weighted('code',codePool());
-  current={kind:'code',id:item.id,target:item.text,buf:'',cur:0,errors:0,keys:0};
+/* prose and code share one typing loop */
+function nextTyping(kind,pool){
+  const item=weighted(kind,pool);
+  current={kind,id:item.id,target:item.text,buf:'',cur:0,errors:0,keys:0};
   renderCode(); showBoard(null);
 }
 function renderCode(){
-  const {target,buf,cur}=current; let html='';
+  const {kind,target,buf,cur}=current; let html='';
   const n=Math.max(target.length,buf.length);
   for(let i=0;i<n;i++){
     const t=target[i], b=buf[i]; let cls;
@@ -841,7 +844,9 @@ function renderCode(){
     const ch=(b??t); html+=`<span class="${cls}">${escapeHtml(ch===' '?' ':ch)}</span>`;
   }
   if(cur>=n){html+='<span class="cur"> </span>';}
-  stage.innerHTML=`<div class="eyebrow"><span>type the line</span></div><div class="code">${html}</div><div class="hint">backspace, ⌥⌫ word, ⌘⌫ line, arrows all work. Done when the buffer matches.</div>`;
+  const eyebrow=kind==='prose'?'type the sentence':'type the line';
+  const textClass=kind==='prose'?'code prose':'code';
+  stage.innerHTML=`<div class="eyebrow"><span>${eyebrow}</span></div><div class="${textClass}">${html}</div><div class="hint">backspace, ⌥⌫ word, ⌘⌫ line, arrows all work. Done when the buffer matches.</div>`;
 }
 function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function editBuffer(st,e){
@@ -870,7 +875,7 @@ function handleCodeMode(e){
   renderCode();
   if(current.buf===current.target){
     const ms=performance.now()-startedAt; const clean=current.errors===0;
-    record('code',current.id,clean,ms); session.done++; session.errors+=current.errors; session.lats.push(ms); flash('ok'); advance(300);
+    record(current.kind,current.id,clean,ms); session.done++; session.errors+=current.errors; session.lats.push(ms); flash('ok'); advance(300);
   }
 }
 
@@ -970,7 +975,7 @@ listen(root,'keydown',e=>{
   element('last').textContent=`last key: ${e.code} (${e.key}) ${modString(modsFromEvent(e))}`;
   learnGlyph(e);
   if(!e.repeat){trackDown(e);}
-  if(mode==='keys'){handleKeysMode(e);} else if(mode==='code'){handleCodeMode(e);} else if(mode==='nav'){handleNavMode(e);} else {handleChordMode(e);}
+  if(mode==='keys'){handleKeysMode(e);} else if(mode==='prose'||mode==='code'){handleCodeMode(e);} else if(mode==='nav'){handleNavMode(e);} else {handleChordMode(e);}
   renderStats(mode);
 });
 

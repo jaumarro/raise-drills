@@ -37,6 +37,7 @@ label.toggle{display:inline-flex;align-items:center;gap:6px;font-size:var(--text
 .prompt-chord .keycap{font-size:32px}
 .desc{font-size:var(--text-xl);font-weight:var(--weight-medium)}
 .code{font-family:var(--mono);font-size:var(--text-xl);line-height:1.7;white-space:pre-wrap;word-break:break-all;overflow-x:auto}
+.code.prose{word-break:normal;overflow-wrap:anywhere}
 .code span{border-radius:2px}
 .code .ok{color:var(--ink)}
 .code .bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,transparent)}
@@ -106,4 +107,4 @@ textarea{width:100%;min-height:90px;font-family:var(--mono);font-size:var(--text
 
 .trainer-preview .board-wrap{padding-bottom:0}
 .trainer-preview .legend,.trainer-preview .live{display:none}
-@media(max-width:600px){.trainer .tools{gap:6px}.trainer .tools .button{font-size:var(--text-xs);padding:6px var(--space-2)}.trainer .board-wrap{margin-inline:-4px}.trainer .board.compact .key{font-size:8px}.trainer .board.compact .key.long{font-size:7px}.trainer .board.compact .key .sub,.trainer .board.compact .key .tag{font-size:6px}.trainer .session-controls{align-items:flex-start}.trainer .prompt-big{font-size:48px}}
+@media(max-width:600px){.trainer .tabs button{padding:6px var(--space-2)}.trainer .tools{gap:6px}.trainer .tools .button{font-size:var(--text-xs);padding:6px var(--space-2)}.trainer .board-wrap{margin-inline:-4px}.trainer .board.compact .key{font-size:8px}.trainer .board.compact .key.long{font-size:7px}.trainer .board.compact .key .sub,.trainer .board.compact .key .tag{font-size:6px}.trainer .session-controls{align-items:flex-start}.trainer .prompt-big{font-size:48px}}
