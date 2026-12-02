@@ -74,7 +74,10 @@ label.toggle{display:inline-flex;align-items:center;gap:6px;font-size:var(--text
 @media (prefers-reduced-motion:reduce){.editor .code .cur::after{animation:none}}
 .nav{font-family:var(--mono);font-size:var(--text-lg);line-height:1.7;white-space:pre;overflow-x:auto;tab-size:2}
 .nav .cursor{background:var(--accent);color:var(--accent-ink);border-radius:2px}
-.nav .target{outline:2px solid var(--hold);outline-offset:-1px;border-radius:2px}
+.nav .target{outline:2px solid var(--hold);outline-offset:2px;border-radius:3px;background:color-mix(in srgb,var(--hold) 30%,transparent);color:var(--ink)}
+.nav-score{margin-left:auto;font-family:var(--mono);letter-spacing:0;text-transform:none;font-size:var(--text-sm);font-weight:var(--weight-regular);color:var(--muted)}
+.nav-score b{color:var(--ink);font-weight:var(--weight-semibold)}
+.nav-score.over b:first-child{color:var(--bad)}
 .nav .cursor.target{background:var(--ok);outline:0}
 .hint{font-size:var(--text-md);color:var(--muted)}
 .hint b{color:var(--ink);font-weight:var(--weight-medium)}

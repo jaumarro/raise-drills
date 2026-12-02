@@ -1047,7 +1047,9 @@ function renderNav(){
     const html=cls.length?`<span class="${cls.join(' ')}">${body}</span>`:body;
     cells.push({ch,caret:i===pos,html});
   }
-  stage.innerHTML=`<div class="eyebrow"><span>move the cursor to the box</span></div>${editorHtml(cells,lang,'nav')}<div class="hint">${keys} keys so far, optimal is <b>${optimal}</b>. ${EDIT.hint}</div>`;
+  const over=keys>optimal?' over':'';
+  const score=`<span class="nav-score${over}">keystrokes <b>${keys}</b> · optimal <b>${optimal}</b></span>`;
+  stage.innerHTML=`<div class="eyebrow"><span>move the cursor to the box</span>${score}</div>${editorHtml(cells,lang,'nav')}<div class="hint">${EDIT.hint}</div>`;
   keepInView('.cursor,.target');
 }
 function handleNavMode(e){
