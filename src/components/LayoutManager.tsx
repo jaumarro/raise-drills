@@ -71,7 +71,6 @@ export function LayoutManager() {
         <>
           <section className="panel layout-summary" aria-labelledby="layout-summary-title">
             <div className="layout-summary-title">
-              <span className="status-dot" aria-hidden="true" />
               <div>
                 <p className="eyebrow">CURRENT EXPORT</p>
                 <h2 id="layout-summary-title">{record.filename}</h2>

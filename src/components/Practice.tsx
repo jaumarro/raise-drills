@@ -41,7 +41,6 @@ export function Practice({ mode }: { mode: DrillMode }) {
           </div>
         )}
         <div className="practice-layout-status">
-          <span className="status-dot" aria-hidden="true" />
           <span>
             {record.demo ? 'Stock demo' : record.filename}
             {record.sessionOnly ? ' · session only' : ' · saved locally'}

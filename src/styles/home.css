@@ -101,11 +101,6 @@
   gap: 8px;
 }
 
-.studio-title .status-dot {
-  width: 4px;
-  height: 4px;
-}
-
 .studio-separator {
   margin: 0 3px;
   color: var(--line);
@@ -741,8 +736,7 @@
     line-height: 1.6;
   }
 
-  .studio-separator,
-  .studio-title .status-dot {
+  .studio-separator {
     display: none;
   }
 
