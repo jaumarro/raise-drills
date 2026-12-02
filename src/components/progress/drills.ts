@@ -3,11 +3,11 @@ import type { Resolution } from '../../core/domain/history.mjs';
 import { drillSpeedups as speedupsFor } from '../../core/domain/progress.mjs';
 
 export const DRILLS = [
-  { id: 'keys', label: 'Keys', color: 'accent' },
-  { id: 'prose', label: 'Prose', color: 'mod' },
-  { id: 'code', label: 'Code', color: 'hold' },
-  { id: 'navigate', label: 'Navigate', color: 'lime' },
-  { id: 'chords', label: 'Chords', color: 'peach' },
+  { id: 'keys', label: 'Keys', color: 'accent', item: 'key' },
+  { id: 'prose', label: 'Prose', color: 'mod', item: 'sentence' },
+  { id: 'code', label: 'Code', color: 'hold', item: 'line' },
+  { id: 'navigate', label: 'Navigate', color: 'lime', item: 'move' },
+  { id: 'chords', label: 'Chords', color: 'peach', item: 'shortcut' },
 ] as const;
 
 export type Speedup = { periodStart: string; drill: string; label: string; speedup: number };

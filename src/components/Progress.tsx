@@ -5,10 +5,12 @@ import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
 import type { ProgressSample } from '../adapters/mock-progress';
 import { readHistory, subscribeHistory } from '../adapters/browser-history';
-import { accuracyRows, keyErrorRows, masteryRows, pickResolution, speedRows, type History, type Resolution } from '../core/domain/history.mjs';
 import {
-  accuracyEnds, accuracyTakeaway, comparableSpeedups, keyErrorTakeaway, layerName, masteryTakeaway, nextPeriod, practisedPeriods,
-  progressState, speedTakeaway, type AccuracyEnds,
+  accuracyRows, drillTotals, keyErrorRows, masteryRows, pickResolution, speedRows, type History, type Resolution,
+} from '../core/domain/history.mjs';
+import {
+  MIN_KEY_PRESSES, accuracyEnds, accuracyTakeaway, comparableSpeedups, keyErrorTakeaway, keysToDrill, layerName, masteryTakeaway,
+  practisedPeriods, progressState, speedTakeaway, type AccuracyEnds,
 } from '../core/domain/progress.mjs';
 import { useLayout } from './LayoutProvider';
 import { DRILLS, PERIOD_HEADING, drillSpeedups, drillsIn, periodLabel, type Speedup } from './progress/drills';
@@ -81,11 +83,10 @@ function rowsFromHistory(history: History): Rows {
   return rowsFrom(sample, period);
 }
 
-function SpeedFigure({ speedups, period, firstPeriod }: { speedups: Speedup[]; period: Resolution; firstPeriod: boolean }) {
+function SpeedFigure({ speedups, period }: { speedups: Speedup[]; period: Resolution }) {
   const takeaway = speedTakeaway(speedups, period);
   if (!takeaway) {
-    const note = firstPeriod ? `Your trend starts ${nextPeriod(period)}.` : `Your trend starts once you practise a drill in a second ${period}.`;
-    return <ProgressFigure question="Am I getting faster?" takeaway={note} />;
+    return <ProgressFigure question="Am I getting faster?" takeaway={`Your trend starts once you practise a drill in a second ${period}.`} />;
   }
   const head = [PERIOD_HEADING[period], ...drillsIn(speedups).map(drill => drill.label)];
   return (
@@ -116,11 +117,12 @@ function KeyErrorFigure({ rows }: { rows: Rows['keyErrors'] }) {
   const takeaway = keyErrorTakeaway(rows);
   if (!takeaway) return <ProgressFigure question="Where do I still fail?" takeaway="The keys drill shows which keys you miss." />;
   const worstFirst = [...rows].sort((a, b) => b.errorRate - a.errorRate);
+  const judged = rows.filter(row => row.presses >= MIN_KEY_PRESSES);
   return (
     <ProgressFigure
       question="Where do I still fail?"
       takeaway={takeaway}
-      chart={<KeyErrorChart rows={rows} />}
+      chart={judged.length > 0 ? <KeyErrorChart rows={judged} /> : undefined}
       table={<Table caption="Errors per key and layer over the last two weeks, worst first" head={['Key', 'Layer', 'Presses', 'Errors', 'Error rate']} rows={worstFirst.map(row => [<kbd key="key">{row.key}</kbd>, layerName(row.layer), row.presses, row.errors, `${row.errorRate}%`])} />}
     />
   );
@@ -140,10 +142,87 @@ function MasteryFigure({ rows, period }: { rows: Rows['mastery']; period: Resolu
   );
 }
 
-function ProgressCharts({ rows, firstPeriod }: { rows: Rows; firstPeriod: boolean }) {
+function seconds(ms: number): string {
+  const value = ms / 1000;
+  return value < 10 ? value.toFixed(1) : String(Math.round(value));
+}
+
+function MasteryBar({ row }: { row: Rows['mastery'][number] }) {
+  const total = row.new + row.learning + row.mastered;
+  const parts = [
+    { id: 'mastered', label: 'Mastered', count: row.mastered },
+    { id: 'learning', label: 'Learning', count: row.learning },
+    { id: 'new', label: 'New', count: row.new },
+  ];
   return (
     <>
-      <SpeedFigure speedups={rows.speedups} period={rows.period} firstPeriod={firstPeriod} />
+      <div className="progress-day-bar" role="img" aria-label={`${row.mastered} mastered, ${row.learning} learning, ${row.new} new`}>
+        {parts.map(part => <span key={part.id} className={`is-${part.id}`} style={{ flexGrow: part.count }} />)}
+      </div>
+      <ul className="progress-day-legend">
+        {parts.map(part => <li key={part.id} className={`is-${part.id}`}><b>{part.count}</b> {part.label.toLowerCase()}</li>)}
+      </ul>
+      <p className="progress-day-note">{row.mastered} of {total} keys mastered. A key is mastered after three correct presses in a row, each under 1.2 seconds.</p>
+    </>
+  );
+}
+
+function FirstDay({ history, rows }: { history: History; rows: Rows }) {
+  const totals = drillTotals(history);
+  const drills = DRILLS.flatMap(drill => {
+    const total = totals.find(row => row.drill === drill.id);
+    return total ? [{ ...drill, ...total }] : [];
+  });
+  const toDrill = keysToDrill(rows.keyErrors);
+  const mastery = rows.mastery.at(-1);
+  return (
+    <div className="layout-page progress-page">
+      <PageHeader eyebrow="Day 1" lede="Your baseline is set. Practise again on another day and these numbers turn into trends." />
+      {drills.length > 0 && (
+        <section className="progress-day-drills" aria-label="Today by drill">
+          {drills.map(drill => (
+            <article key={drill.id} className={`progress-day-drill tone-${drill.color}`}>
+              <h2>{drill.label}</h2>
+              <p className="progress-day-value">{seconds(drill.medianMs)}<small>s per {drill.item}</small></p>
+              <p>{drill.done} done · {drill.accuracy}% accurate</p>
+            </article>
+          ))}
+        </section>
+      )}
+      <div className="progress-pair">
+        <section className="progress-section progress-day-panel">
+          <h2>Keys to drill next</h2>
+          {toDrill.length > 0 ? (
+            <ol className="progress-day-keys">
+              {toDrill.map(row => (
+                <li key={`${row.layer}\t${row.key}`}>
+                  <kbd>{row.key}</kbd>
+                  <span>{layerName(row.layer)}</span>
+                  <span>{row.errors} of {row.presses} missed</span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="progress-day-note">No misses yet on keys you pressed at least {MIN_KEY_PRESSES} times. The keys drill finds them.</p>
+          )}
+        </section>
+        <section className="progress-section progress-day-panel">
+          <h2>Your layout</h2>
+          {mastery ? <MasteryBar row={mastery} /> : <p className="progress-day-note">Mastery appears after a keys drill session.</p>}
+        </section>
+      </div>
+      <aside className="progress-day-next">
+        <p><strong>Come back tomorrow.</strong> Your trend starts on your second day of practice.</p>
+        <Link href="/practice/keys" className="button primary">Keep practising <ArrowRight size={18} aria-hidden="true" /></Link>
+      </aside>
+    </div>
+  );
+}
+
+function ProgressCharts({ rows }: { rows: Rows }) {
+  return (
+    <>
+      <SpeedFigure speedups={rows.speedups} period={rows.period} />
       <AccuracyFigure ends={rows.accuracy} period={rows.period} />
       <div className="progress-pair">
         <KeyErrorFigure rows={rows.keyErrors} />
@@ -263,7 +342,7 @@ export function Progress({ sample }: { sample?: ProgressSample }) {
     return (
       <div className="layout-page progress-page">
         <PageHeader eyebrow="Sample data" lede="Made-up results, to preview this page without practising. Only in development." />
-        <ProgressCharts rows={sampleRows} firstPeriod={false} />
+        <ProgressCharts rows={sampleRows} />
       </div>
     );
   }
@@ -273,10 +352,11 @@ export function Progress({ sample }: { sample?: ProgressSample }) {
   const state = progressState({ hasLayout: record !== null, periods: practisedPeriods(history, historyRows.period) });
   if (state === 'no-layout') return <ProgressStart current={0} />;
   if (state === 'empty') return <ProgressStart current={1} />;
+  if (state === 'first-period') return <FirstDay history={history} rows={historyRows} />;
   return (
     <div className="layout-page progress-page">
       <PageHeader lede={LEDE[historyRows.period]} />
-      <ProgressCharts rows={historyRows} firstPeriod={state === 'first-period'} />
+      <ProgressCharts rows={historyRows} />
     </div>
   );
 }
