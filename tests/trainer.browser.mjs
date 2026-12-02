@@ -9,6 +9,7 @@ const source = [
   `const markup=${await read('src/trainer/markup.json')};`,
   (await read('src/trainer/persistence.mjs')).replaceAll('export ', ''),
   (await read('src/core/domain/layout.mjs')).replaceAll('export ', ''),
+  (await read('src/core/domain/history.mjs')).replaceAll('export ', ''),
   (await read('src/prose.js')).replace('export const', 'const'),
   (await read('src/trainer/platform.mjs')).replaceAll('export ', ''),
   (await read('src/trainer/engine.js')).replace(/^import .*;$/gm, '').replace('export function mountTrainer', 'function mountTrainer'),
@@ -34,9 +35,16 @@ try {
   assert.equal(await stage.evaluate(el => el === document.activeElement), false);
   await page.keyboard.press('1');
   assert.equal(await page.evaluate(() => localStorage.getItem('raise.stats.v1')), null);
+  assert.equal(await page.evaluate(() => localStorage.getItem('raise.history.v1')), null);
   await stage.focus();
-  await page.evaluate(() => { const el = document.querySelector('#root [data-trainer-id="stage"]'); for(let i=0;i<3;i++) el.dispatchEvent(new KeyboardEvent('keydown',{code:'Digit1',key:'1',bubbles:true,cancelable:true})); });
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('raise.stats.v1')).keys['Digit1|'].seen), 1);
+  await page.evaluate(() => { const el = document.querySelector('#root [data-trainer-id="stage"]'); el.dispatchEvent(new KeyboardEvent('keydown',{code:'Digit2',key:'2',bubbles:true,cancelable:true})); for(let i=0;i<3;i++) el.dispatchEvent(new KeyboardEvent('keydown',{code:'Digit1',key:'1',bubbles:true,cancelable:true})); });
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('raise.stats.v1')).keys['Digit1|'].seen), 2);
+  const week = () => page.evaluate(() => { const { weeks } = JSON.parse(localStorage.getItem('raise.history.v1')); return weeks[historyWeekStart(new Date())]; });
+  const keysWeek = await week();
+  assert.equal(keysWeek.drills.keys.done, 1);
+  assert.equal(keysWeek.drills.keys.errors, 1);
+  assert.deepEqual(keysWeek.keys['L1\t1'], { key: '1', layer: 'L1', presses: 2, errors: 1 });
+  assert.deepEqual(keysWeek.mastery, { new: 93, learning: 1, mastered: 0 });
   await page.evaluate(() => { dispose(); window.dispose=mountTrainer(document.querySelector('#root'),data,'code'); });
   await page.evaluate(() => { const el=document.querySelector('#root [data-trainer-id="stage"]'); const text=el.querySelector('.code').textContent; for(const key of text) el.dispatchEvent(new KeyboardEvent('keydown',{code:key==='\n'?'Enter':'KeyX',key,bubbles:true,cancelable:true})); });
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('raise.stats.v1')).code['ts:0'].seen), 1);
@@ -44,12 +52,15 @@ try {
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('raise.stats.v1')).chords['editor:Find action'].seen), 1);
   await page.evaluate(() => { dispose(); window.dispose=mountTrainer(document.querySelector('#root'),data,'nav'); const el=document.querySelector('#root [data-trainer-id="stage"]'); for(let i=0;i<8;i++) el.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowRight',key:'ArrowRight',bubbles:true,cancelable:true})); });
   assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('raise.stats.v1')).nav['ts:0'].seen), 1);
+  const drills = (await week()).drills;
+  assert.deepEqual([drills.code.done, drills.code.errors, drills.chords.done, drills.navigate.done], [1, 0, 1, 1]);
+  assert.equal(drills.nav, undefined);
   await page.evaluate(() => { dispose(); document.querySelector('#outside').focus(); window.dispose=mountTrainer(document.querySelector('#preview'),data,'keys',true); });
   assert.equal(await page.locator('#outside').evaluate(el => el === document.activeElement), true);
   const snapshot = await page.locator('#preview [data-trainer-id="board"]').innerHTML();
   await page.keyboard.press('a');
   assert.equal(await page.locator('#preview [data-trainer-id="board"]').innerHTML(), snapshot);
-  await page.evaluate(() => { dispose(); localStorage.setItem('raise.prefs.v1',JSON.stringify({learned:null,thumbMap:{'left-top-outer':999},langs:42})); localStorage.setItem('raise.stats.v1',JSON.stringify({keys:{'Digit1|':{box:'<img>',seen:'evil'}}})); data.neuron.layers[0].name='<img src=x onerror="window.injected=true">'; window.dispose=mountTrainer(document.querySelector('#root'),data); window.disposePreview=mountTrainer(document.querySelector('#preview'),data,'keys',true); });
+  await page.evaluate(() => { dispose(); localStorage.setItem('raise.prefs.v1',JSON.stringify({learned:null,thumbMap:{'left-top-outer':999},langs:42})); localStorage.setItem('raise.stats.v1',JSON.stringify({keys:{'Digit1|':{box:'<img>',seen:'evil'}}})); localStorage.setItem('raise.history.v1','{not json'); data.neuron.layers[0].name='<img src=x onerror="window.injected=true">'; window.dispose=mountTrainer(document.querySelector('#root'),data); window.disposePreview=mountTrainer(document.querySelector('#preview'),data,'keys',true); });
   assert.equal(await page.locator('.trainer img').count(), 0);
   assert.equal(await page.locator('.trainer [id]').count(), 0);
   await page.evaluate(() => { dispose(); disposePreview(); window.dispatchEvent(new Event('resize')); window.dispatchEvent(new Event('blur')); });
@@ -57,5 +68,5 @@ try {
   assert.equal(await page.locator('#root').innerHTML(), '');
   assert.equal(await page.locator('#preview').innerHTML(), '');
   assert.deepEqual(errors, []);
-  console.log('Trainer browser checks passed: 94 outputs, layers, all modes, focus, no double scoring, preview, corrupt storage, safe strings, cleanup.');
+  console.log('Trainer browser checks passed: 94 outputs, layers, all modes, weekly history, focus, no double scoring, preview, corrupt storage, safe strings, cleanup.');
 } finally { await browser.close(); }
