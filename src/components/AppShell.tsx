@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, Command, Keyboard, X } from "lucide-react";
+import { ArrowUpRight, Command, X } from "lucide-react";
 import { ThemeControl } from "./ThemeControl";
 
 const shortcuts = [
@@ -49,7 +49,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span>raise<span className="brand-light">drills</span><span className="brand-dot">.</span></span>
         </Link>
         <nav className="primary-nav" aria-label="Main navigation">
-          <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>Overview</Link>
+          <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>Home</Link>
           <Link href="/#drills" aria-current={isPractice ? "page" : undefined}>Practice</Link>
           <Link href="/layout" aria-current={pathname === "/layout" ? "page" : undefined}>My layout <kbd>L</kbd></Link>
         </nav>
@@ -61,15 +61,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main id="main-content" tabIndex={-1}>{children}</main>
       <footer className="site-footer">
         <div className="footer-top">
-          <div><Link className="footer-brand" href="/">A little practice. A whole new flow.</Link><p>Independent. Educational. Made for your Raise 2.</p></div>
+          <div><Link className="footer-brand" href="/">Raise Drills</Link><p>Free practice drills for the Dygma Raise 2. Made by one person, not affiliated with Dygma.</p></div>
           <a className="author-link" href="https://www.linkedin.com/in/jaume-nicolau-prohens-9785465a/" target="_blank" rel="noopener noreferrer"><span>Made by <strong>Jaume Nicolau Prohens</strong></span><ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a>
         </div>
-        <div className="footer-bottom"><span>Raise Drills · Not affiliated with Dygma</span><nav aria-label="Legal"><Link href="/privacy">Privacy & storage</Link><Link href="/terms">Terms</Link><Link href="/legal">Legal notice</Link><Link href="/credits">Credits & licenses</Link></nav><span className="footer-local"><span className="status-dot" />Local by design</span></div>
+        <div className="footer-bottom"><span>Raise Drills · Not affiliated with Dygma</span><nav aria-label="Legal"><Link href="/privacy">Privacy & storage</Link><Link href="/terms">Terms</Link><Link href="/legal">Legal notice</Link><Link href="/credits">Credits & licenses</Link></nav><span className="footer-local"><span className="status-dot" />Runs in your browser</span></div>
       </footer>
       <dialog ref={dialog} className="shortcut-dialog" aria-labelledby="shortcut-title" onClick={(event) => { if (event.target === dialog.current) dialog.current.close(); }}>
-        <div className="dialog-heading"><span className="eyebrow"><Keyboard size={15} aria-hidden="true" /> Stay in flow</span><button className="icon-button" onClick={() => dialog.current?.close()} aria-label="Close keyboard shortcuts"><X size={19} /></button></div>
-        <h2 id="shortcut-title">Your keyboard is the shortcut.</h2>
-        <p className="muted">Jump straight to your next session. These shortcuts pause during practice and while typing in a field.</p>
+        <div className="dialog-heading"><h2 id="shortcut-title">Keyboard shortcuts</h2><button className="icon-button" onClick={() => dialog.current?.close()} aria-label="Close keyboard shortcuts"><X size={19} /></button></div>
+        <p className="muted">Press a key to jump to a page. Shortcuts are off while you practice or type in a field.</p>
         <div className="shortcut-list">{shortcuts.map(([key, label]) => <div key={key}><span>{label}</span><kbd>{key}</kbd></div>)}<div><span>Show this guide</span><kbd>?</kbd></div><div><span>Close a dialog</span><kbd>Esc</kbd></div></div>
         <label className="shortcut-toggle"><input type="checkbox" checked={shortcutsEnabled} onChange={(event) => { setShortcutsEnabled(event.target.checked); try { localStorage.setItem("raise.shortcuts.v1", event.target.checked ? "on" : "off"); } catch { /* Session preference remains available. */ } }} />Enable single-key navigation shortcuts</label>
         <p className="fine-print">Tab and Shift + Tab move between controls. Enter activates links and buttons. Browser and system shortcuts still belong to your browser and system.</p>
