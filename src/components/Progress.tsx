@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import type { DrillAccuracy, KeyErrors, Mastery, ProgressSample, ProseSpeed } from '../adapters/mock-progress';
-import { DRILLS } from './progress/drills';
+import type { DrillAccuracy, KeyErrors, Mastery, ProgressSample } from '../adapters/mock-progress';
+import { DRILLS, drillSpeedups, type Speedup } from './progress/drills';
 import { AccuracyChart, KeyErrorChart, MasteryChart, SpeedChart } from './progress/ProgressCharts';
 import './layout-flow.css';
 
@@ -24,12 +24,24 @@ function ProgressFigure({ question, takeaway, chart, table }: FigureProps) {
   );
 }
 
-const timesFirst = (rows: ProseSpeed[], wpm: number) => (wpm / rows[0].wpm).toFixed(1);
+const times = (speedup: number) => `${speedup.toFixed(1)}×`;
 
-function speedTakeaway(rows: ProseSpeed[]): string {
-  const first = rows[0].wpm;
-  const last = rows.at(-1)?.wpm ?? first;
-  return `${first} WPM in week 1, ${last} WPM now: ${timesFirst(rows, last)}× your first week. A slow start is the normal cost of a split keyboard.`;
+function latestSpeedups(rows: Speedup[]): Speedup[] {
+  const lastWeek = rows.map(row => row.weekStart).sort().at(-1);
+  return rows.filter(row => row.weekStart === lastWeek).sort((a, b) => b.speedup - a.speedup);
+}
+
+function speedTakeaway(rows: Speedup[]): string {
+  const latest = latestSpeedups(rows);
+  const fastest = latest[0];
+  const slowest = latest[latest.length - 1];
+  return `Every drill is faster than in week 1. ${fastest.label} gained most at ${times(fastest.speedup)}, ${slowest.label} least at ${times(slowest.speedup)}.`;
+}
+
+function speedTable(rows: Speedup[]): ReactNode[][] {
+  const weeks = [...new Set(rows.map(row => row.weekStart))].sort();
+  const cell = (drill: string, week: string) => rows.find(row => row.drill === drill && row.weekStart === week)?.speedup;
+  return weeks.map((week, index) => [weekLabel(index), ...DRILLS.map(drill => times(cell(drill.id, week) ?? 0))]);
 }
 
 function accuracyEnds(rows: DrillAccuracy[]) {
@@ -76,6 +88,7 @@ function Table({ caption, head, rows }: { caption: string; head: string[]; rows:
 
 export function Progress({ sample }: { sample: ProgressSample }) {
   const { speed, accuracy, mastery, keyErrors } = sample;
+  const speedups = drillSpeedups(speed);
   return (
     <div className="layout-page progress-page">
       <header className="layout-page-header">
@@ -87,9 +100,9 @@ export function Progress({ sample }: { sample: ProgressSample }) {
       </header>
       <ProgressFigure
         question="Am I getting faster?"
-        takeaway={speedTakeaway(speed)}
-        chart={<SpeedChart rows={speed} />}
-        table={<Table caption="Prose words per minute" head={['Week', 'WPM', 'Against week 1']} rows={speed.map((row, index) => [weekLabel(index), row.wpm, `${timesFirst(speed, row.wpm)}×`])} />}
+        takeaway={speedTakeaway(speedups)}
+        chart={<SpeedChart rows={speedups} />}
+        table={<Table caption="Times faster than week 1, from the median time per item" head={['Week', ...DRILLS.map(drill => drill.label)]} rows={speedTable(speedups)} />}
       />
       <ProgressFigure
         question="Am I making fewer mistakes?"

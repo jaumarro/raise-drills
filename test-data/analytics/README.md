@@ -15,7 +15,7 @@ One user's first 8 weeks on a Raise 2, written by hand to tell a believable stor
 
 | File | Columns | Good as |
 |---|---|---|
-| `my_prose_speed.csv` | week_start, wpm | Area of prose speed, week 1 to now |
+| `my_drill_speed.csv` | week_start, drill, median_ms | Lines per drill of speedup against week 1 (prose 35 to 70 WPM) |
 | `my_drill_accuracy.csv` | week_start, drill, accuracy_pct | Dumbbell of week 1 vs week 8 per drill (keys, prose, code, navigate, chords) |
 | `my_mastery.csv` | week_start, new, learning, mastered | Stacked bars of the 94 drillable keys by Leitner state (mastered is box 3 or higher) |
 | `my_key_errors.csv` | key, layer, presses, errors, error_rate_pct | Heatmap of key by layer, or a ranked bar of the worst keys |

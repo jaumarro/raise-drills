@@ -1,13 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-export type ProseSpeed = { weekStart: string; wpm: number };
+export type DrillSpeed = { weekStart: string; drill: string; medianMs: number };
 export type DrillAccuracy = { weekStart: string; drill: string; accuracy: number };
 export type Mastery = { weekStart: string; new: number; learning: number; mastered: number };
 export type KeyErrors = { key: string; layer: string; presses: number; errors: number; errorRate: number };
 
 export type ProgressSample = {
-  speed: ProseSpeed[];
+  speed: DrillSpeed[];
   accuracy: DrillAccuracy[];
   mastery: Mastery[];
   keyErrors: KeyErrors[];
@@ -21,9 +21,9 @@ async function readCsv(file: string): Promise<string[][]> {
   return text.trim().split('\n').slice(1).map(line => line.split(','));
 }
 
-async function readProseSpeed(): Promise<ProseSpeed[]> {
-  const rows = await readCsv('my_prose_speed.csv');
-  return rows.map(([weekStart, wpm]) => ({ weekStart, wpm: Number(wpm) }));
+async function readDrillSpeed(): Promise<DrillSpeed[]> {
+  const rows = await readCsv('my_drill_speed.csv');
+  return rows.map(([weekStart, drill, medianMs]) => ({ weekStart, drill, medianMs: Number(medianMs) }));
 }
 
 async function readDrillAccuracy(): Promise<DrillAccuracy[]> {
@@ -42,6 +42,6 @@ async function readKeyErrors(): Promise<KeyErrors[]> {
 }
 
 export async function readProgressSample(): Promise<ProgressSample> {
-  const [speed, accuracy, mastery, keyErrors] = await Promise.all([readProseSpeed(), readDrillAccuracy(), readMastery(), readKeyErrors()]);
+  const [speed, accuracy, mastery, keyErrors] = await Promise.all([readDrillSpeed(), readDrillAccuracy(), readMastery(), readKeyErrors()]);
   return { speed, accuracy, mastery, keyErrors };
 }

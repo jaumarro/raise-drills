@@ -1,27 +1,15 @@
 'use client';
 
 import { useCallback, useMemo } from 'react';
-import type { DrillAccuracy, KeyErrors, Mastery, ProseSpeed } from '../../adapters/mock-progress';
+import type { DrillAccuracy, KeyErrors, Mastery } from '../../adapters/mock-progress';
 import type { Colors } from './chart-theme';
-import { accuracyData, accuracySpec, keyErrorData, keyErrorSpec, masteryData, masterySpec, speedData, speedSpec, tileKey, type SpeedNote } from './specs';
+import type { Speedup } from './drills';
+import { accuracyData, accuracySpec, keyErrorData, keyErrorSpec, masteryData, masterySpec, speedData, speedSpec, tileKey } from './specs';
 import { ThemedGraph } from './ThemedGraph';
 
-// A plateau is the first week that is no faster than the one before it.
-function speedNotes(rows: ProseSpeed[]): SpeedNote[] {
-  const notes: SpeedNote[] = [{ id: 'start', weekStart: rows[0].weekStart, text: 'Week 1: slow is normal', edge: true }];
-  const plateau = rows.findIndex((row, index) => index > 0 && row.wpm <= rows[index - 1].wpm);
-  if (plateau <= 0) return notes;
-  const recovered = rows.slice(plateau + 1).some(row => row.wpm > rows[plateau - 1].wpm);
-  const text = recovered ? 'A plateau, then a jump' : 'A plateau';
-  notes.push({ id: 'plateau', weekStart: rows[plateau].weekStart, text });
-  return notes;
-}
-
-export function SpeedChart({ rows }: { rows: ProseSpeed[] }) {
+export function SpeedChart({ rows }: { rows: Speedup[] }) {
   const data = useMemo(() => speedData(rows), [rows]);
-  const notes = useMemo(() => speedNotes(rows), [rows]);
-  const buildSpec = useCallback((colors: Colors) => speedSpec(colors, notes), [notes]);
-  return <ThemedGraph data={data} buildSpec={buildSpec} />;
+  return <ThemedGraph data={data} buildSpec={speedSpec} />;
 }
 
 export function AccuracyChart({ rows }: { rows: DrillAccuracy[] }) {
