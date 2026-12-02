@@ -40,26 +40,6 @@
   color: var(--accent);
 }
 
-.hero-side-note {
-  display: flex;
-  align-items: center;
-  gap: 21px;
-  margin-right: 20px;
-  transform: rotate(-5deg);
-}
-
-.tiny-asterisk {
-  font-size: 64px;
-  font-weight: 400;
-  line-height: 1;
-  color: var(--hold);
-}
-
-.hero-side-note p {
-  font-size: 13px;
-  line-height: 1.65;
-}
-
 .hero-bottom-row {
   display: flex;
   align-items: center;
@@ -355,8 +335,10 @@
 
 .drill-card-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
   color: var(--card-accent);
   font-family: var(--mono);
   font-size: var(--text-2xs);
@@ -365,6 +347,18 @@
 
 .drill-card-top svg {
   opacity: .8;
+}
+
+.drill-badge {
+  border: 1px solid color-mix(in srgb,var(--card-accent) 45%,transparent);
+  border-radius: var(--radius-pill);
+  padding: 2px var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .drill-illustration {
@@ -585,10 +579,6 @@
     padding: 11px 13px;
   }
 
-  .hero-side-note {
-    margin-right: 0;
-  }
-
   .hero-bottom-row {
     gap: 15px;
   }
@@ -624,14 +614,6 @@
   .hero-keyboard .trainer .board-wrap {
     padding-bottom: 14px;
   }
-
-  .hero-side-note p {
-    font-size: var(--text-xs);
-  }
-
-  .tiny-asterisk {
-    font-size: 51px;
-  }
 }
 
 @media (max-width:850px) {
@@ -641,10 +623,6 @@
 
   .hero h1 {
     font-size: 57px;
-  }
-
-  .hero-side-note {
-    display: none;
   }
 
   .hero-bottom-row {
