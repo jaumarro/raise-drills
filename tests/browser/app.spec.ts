@@ -11,7 +11,7 @@ test('home renders the keyboard and all modes, with theme persistence', async ({
   await page.goto('/');
   await expect(page.getByRole('heading', {level: 1})).toContainText('Feeling slow on it is normal');
   await expect(page.locator('.hero-keyboard .key').first()).toBeVisible();
-  await expect(page.locator('.drill-card')).toHaveCount(4);
+  await expect(page.locator('.drill-card')).toHaveCount(5);
   const theme = page.getByLabel('Color theme');
   await theme.selectOption('dark');
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
@@ -52,13 +52,13 @@ test('public policy pages and source notices resolve', async ({page,request}) =>
   }
 });
 
-test('API advertises only Raise 2 and all four modes', async ({request}) => {
+test('API advertises only Raise 2 and all five modes', async ({request}) => {
   const response = await request.get('/api/capabilities');
   expect(response.status()).toBe(200);
   const data = await response.json();
   expect(data.keyboards).toEqual(['raise-2']);
   expect(data.layoutStorage).toBe('browser');
-  expect(data.drills.map((drill: {id:string}) => drill.id)).toEqual(['keys','code','nav','chords']);
+  expect(data.drills.map((drill: {id:string}) => drill.id)).toEqual(['keys','prose','code','nav','chords']);
   expect((await request.post('/api/capabilities')).status()).toBe(405);
 });
 

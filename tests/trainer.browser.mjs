@@ -9,6 +9,7 @@ const source = [
   `const markup=${await read('src/trainer/markup.json')};`,
   (await read('src/trainer/persistence.mjs')).replaceAll('export ', ''),
   (await read('src/core/domain/layout.mjs')).replaceAll('export ', ''),
+  (await read('src/prose.js')).replace('export const', 'const'),
   (await read('src/trainer/engine.js')).replace(/^import .*;$/gm, '').replace('export function mountTrainer', 'function mountTrainer'),
 ].join('\n');
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'chrome', headless: true });
