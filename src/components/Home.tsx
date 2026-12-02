@@ -16,6 +16,8 @@ const drills = [
 
 export function Home() {
   const { record, ready } = useLayout();
+  const ownLayout = ready && Boolean(record) && !record?.demo;
+  const setupSteps = <SetupSteps />;
   return (
     <div className="home-page">
       <section className="hero page-container" aria-labelledby="hero-title">
@@ -37,10 +39,16 @@ export function Home() {
         <div className="drill-grid">{drills.map(({ key, slug, name, subtitle, description, Icon, sample, secondary, color, first }) => <Link key={slug} href={`/practice/${slug}`} className={`drill-card ${color}`}><div className="drill-card-top"><span>{subtitle}</span>{first ? <span className="drill-badge">Start here</span> : <Icon size={18} aria-hidden="true" />}</div><div className="drill-illustration" aria-hidden="true"><span className="illustration-key">{sample}</span><span className="illustration-small">{secondary}</span></div><h3>{name}</h3><p>{description}</p><div className="drill-card-bottom"><span>Start session <ArrowRight size={15} aria-hidden="true" /></span><span className="shortcut-hint">press <kbd>{key}</kbd></span></div></Link>)}</div>
       </section>
       <section className="setup-section page-container" aria-labelledby="setup-title">
-        <div className="setup-intro"><h2 id="setup-title">Practice the keyboard you actually have.</h2><p>If you changed your layout in Bazecor, the drills follow it: your layers, your symbols, your thumb keys. Without a file they use Dygma’s stock layout.</p><Link href="/layout" className="text-link">Load my layout <ArrowRight size={17} aria-hidden="true" /></Link></div>
-        <ol className="setup-steps"><li><span className="step-number">01</span><div><h3>Export from Bazecor</h3><p>Open Preferences, then Backup, and save the JSON file.</p></div><FileJson size={21} aria-hidden="true" /></li><li><span className="step-number">02</span><div><h3>Load it here</h3><p>Drop the file on My layout. It stays in this browser.</p></div><Layers3 size={21} aria-hidden="true" /></li><li><span className="step-number">03</span><div><h3>Practice a few minutes a day</h3><p>Short, regular sessions work better than one long one.</p></div><CornerDownLeft size={21} aria-hidden="true" /></li></ol>
+        <div className="setup-intro"><h2 id="setup-title">Practice the keyboard you actually have.</h2><p>{ownLayout ? "Your layout is loaded, so the drills use your layers, your symbols and your thumb keys. Export a new backup whenever you change it in Bazecor." : "If you changed your layout in Bazecor, the drills follow it: your layers, your symbols, your thumb keys. Without a file they use Dygma’s stock layout."}</p><Link href="/layout" className="text-link">{ownLayout ? "Manage my layout" : "Load my layout"} <ArrowRight size={17} aria-hidden="true" /></Link></div>
+        {ownLayout ? <details className="setup-fold"><summary>How to load a new backup</summary>{setupSteps}</details> : setupSteps}
       </section>
     </div>
+  );
+}
+
+function SetupSteps() {
+  return (
+        <ol className="setup-steps"><li><span className="step-number">01</span><div><h3>Export from Bazecor</h3><p>Open Preferences, then Backup, and save the JSON file.</p></div><FileJson size={21} aria-hidden="true" /></li><li><span className="step-number">02</span><div><h3>Load it here</h3><p>Drop the file on My layout. It stays in this browser.</p></div><Layers3 size={21} aria-hidden="true" /></li><li><span className="step-number">03</span><div><h3>Practice a few minutes a day</h3><p>Short, regular sessions work better than one long one.</p></div><CornerDownLeft size={21} aria-hidden="true" /></li></ol>
   );
 }
 
