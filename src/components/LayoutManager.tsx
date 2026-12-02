@@ -49,7 +49,6 @@ export function LayoutManager() {
     <main className="layout-page">
       <header className="layout-page-header">
         <div>
-          <p className="eyebrow accent">MY LAYOUT</p>
           <h1 className="page-title">{record ? 'Your layout' : 'Load your Raise 2 layout'}</h1>
           <p>
             {record
@@ -89,10 +88,7 @@ export function LayoutManager() {
 
           <section className="panel layout-preview" aria-labelledby="layout-preview-title">
             <div className="section-heading">
-              <div>
-                <p className="eyebrow">LIVE PREVIEW</p>
-                <h2 id="layout-preview-title">Layer map</h2>
-              </div>
+              <h2 id="layout-preview-title">Layer map</h2>
               <span>{details.layers.length} layers in export</span>
             </div>
             <Trainer data={record.data} mode="keys" preview />
@@ -102,10 +98,7 @@ export function LayoutManager() {
 
       <section className="panel layout-import-panel" aria-labelledby="layout-import-title">
         <div className="section-heading">
-          <div>
-            <p className="eyebrow">{record ? 'REPLACE LAYOUT' : 'IMPORT LAYOUT'}</p>
-            <h2 id="layout-import-title">{record ? 'Use a newer Bazecor backup' : 'Choose your Bazecor backup'}</h2>
-          </div>
+          <h2 id="layout-import-title">{record ? 'Use a newer Bazecor backup' : 'Choose your Bazecor backup'}</h2>
           <span>Kept in this browser</span>
         </div>
         <div
@@ -148,7 +141,6 @@ export function LayoutManager() {
       {record && (
         <section className="panel layout-data-panel" aria-labelledby="layout-data-title">
           <div>
-            <p className="eyebrow">LOCAL DATA</p>
             <h2 id="layout-data-title">Layout and progress controls</h2>
             <p>Your layout and practice scores are separate. Clearing one does not clear the other.</p>
           </div>

@@ -54,7 +54,6 @@ export function Practice({ mode }: { mode: DrillMode }) {
 
   return (
     <section className="layout-onboarding" aria-labelledby="layout-onboarding-title">
-      <p className="eyebrow accent">BEFORE YOU START</p>
       <h1 className="page-title" id="layout-onboarding-title">Load your layout, or use the stock one.</h1>
       <p className="layout-lede">
         Drills follow your Bazecor layout: your layers, symbols and thumb keys.

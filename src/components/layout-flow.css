@@ -71,8 +71,7 @@
   font-size: var(--text-xl);
 }
 
-.layout-summary .eyebrow,
-.layout-data-panel .eyebrow {
+.layout-summary .eyebrow {
   margin-bottom: var(--space-1);
 }
 

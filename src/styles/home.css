@@ -9,10 +9,6 @@
   z-index: 1;
 }
 
-.hero-eyebrow {
-  margin-bottom: 22px;
-}
-
 .hero-headline-row {
   display: flex;
   align-items: center;
@@ -447,10 +443,6 @@
   gap: 76px;
 }
 
-.setup-intro .eyebrow {
-  margin-bottom: 17px;
-}
-
 .setup-intro h2 {
   line-height: 1.16;
 }
@@ -682,10 +674,6 @@
 @media (max-width:540px) {
   .hero {
     padding-top: 32px;
-  }
-
-  .hero-eyebrow {
-    margin-bottom: 17px;
   }
 
   .hero h1 {

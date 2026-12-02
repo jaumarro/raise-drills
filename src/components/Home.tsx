@@ -20,7 +20,6 @@ export function Home() {
     <div className="home-page">
       <section className="hero page-container" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <span className="eyebrow accent hero-eyebrow">FOR NEW DYGMA RAISE 2 OWNERS</span>
           <div className="hero-headline-row"><h1 id="hero-title">New Raise 2?<br /><span>Feeling slow on it is normal.</span></h1></div>
           <div className="hero-bottom-row"><p className="hero-description">The split, the thumb keys and the layers take a while to sink in. These short drills use your own Bazecor layout, so you practice the keys your keyboard actually has.</p><div className="hero-actions"><Link href="/practice/keys" className="button primary">Start with the basics <ArrowRight size={18} aria-hidden="true" /></Link><Link href="/layout" className="button secondary"><FileJson size={16} aria-hidden="true" />{record ? "See my layout" : "Load my layout"}</Link></div></div>
         </div>
@@ -38,7 +37,7 @@ export function Home() {
         <div className="drill-grid">{drills.map(({ number, key, slug, name, subtitle, description, Icon, sample, secondary, color, first }) => <Link key={slug} href={`/practice/${slug}`} className={`drill-card ${color}`}><div className="drill-card-top"><span>{number} / {subtitle}</span>{first ? <span className="drill-badge">Start here</span> : <Icon size={18} aria-hidden="true" />}</div><div className="drill-illustration" aria-hidden="true"><span className="illustration-key">{sample}</span><span className="illustration-small">{secondary}</span></div><h3>{name}</h3><p>{description}</p><div className="drill-card-bottom"><span>Start session <ArrowRight size={15} aria-hidden="true" /></span><span className="shortcut-hint">press <kbd>{key}</kbd></span></div></Link>)}</div>
       </section>
       <section className="setup-section page-container" aria-labelledby="setup-title">
-        <div className="setup-intro"><span className="eyebrow hold">USE YOUR OWN LAYOUT</span><h2 id="setup-title">Practice the keyboard you actually have.</h2><p>If you changed your layout in Bazecor, the drills follow it: your layers, your symbols, your thumb keys. Without a file they use Dygma’s stock layout.</p><Link href="/layout" className="text-link">Load my layout <ArrowRight size={17} aria-hidden="true" /></Link></div>
+        <div className="setup-intro"><h2 id="setup-title">Practice the keyboard you actually have.</h2><p>If you changed your layout in Bazecor, the drills follow it: your layers, your symbols, your thumb keys. Without a file they use Dygma’s stock layout.</p><Link href="/layout" className="text-link">Load my layout <ArrowRight size={17} aria-hidden="true" /></Link></div>
         <ol className="setup-steps"><li><span className="step-number">01</span><div><h3>Export from Bazecor</h3><p>Open Preferences, then Backup, and save the JSON file.</p></div><FileJson size={21} aria-hidden="true" /></li><li><span className="step-number">02</span><div><h3>Load it here</h3><p>Drop the file on My layout. It stays in this browser.</p></div><Layers3 size={21} aria-hidden="true" /></li><li><span className="step-number">03</span><div><h3>Practice a few minutes a day</h3><p>Short, regular sessions work better than one long one.</p></div><CornerDownLeft size={21} aria-hidden="true" /></li></ol>
       </section>
     </div>
