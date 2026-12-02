@@ -1,3 +1,4 @@
 import { LayoutManager } from '../../components/LayoutManager';
-export const metadata = { title: 'My layout' };
+// Shows whatever export this browser loaded, so there is nothing for a search engine to index.
+export const metadata = { title: 'My layout', robots: { index: false, follow: true } };
 export default function Page() { return <LayoutManager />; }
