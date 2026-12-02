@@ -182,24 +182,24 @@ function mergeDrills(/** @type {HistoryDay[]} */ days) {
 }
 
 export function speedRows(/** @type {History} */ history, /** @type {Resolution} */ resolution = 'week') {
-  return periods(history, resolution).flatMap(([weekStart, days]) =>
-    [...mergeDrills(days)].filter(([, tally]) => tally.done > 0).map(([drill, tally]) => ({ weekStart, drill, medianMs: medianTime(tally.times) }))
+  return periods(history, resolution).flatMap(([start, days]) =>
+    [...mergeDrills(days)].filter(([, tally]) => tally.done > 0).map(([drill, tally]) => ({ periodStart: start, drill, medianMs: medianTime(tally.times) }))
   );
 }
 
 export function accuracyRows(/** @type {History} */ history, /** @type {Resolution} */ resolution = 'week') {
-  return periods(history, resolution).flatMap(([weekStart, days]) =>
+  return periods(history, resolution).flatMap(([start, days]) =>
     [...mergeDrills(days)]
       .filter(([, tally]) => tally.done > 0)
-      .map(([drill, tally]) => ({ weekStart, drill, accuracy: round1((100 * tally.done) / (tally.done + tally.errors)) }))
+      .map(([drill, tally]) => ({ periodStart: start, drill, accuracy: round1((100 * tally.done) / (tally.done + tally.errors)) }))
   );
 }
 
 /** Each period shows the last snapshot taken in it. */
 export function masteryRows(/** @type {History} */ history, /** @type {Resolution} */ resolution = 'week') {
-  return periods(history, resolution).flatMap(([weekStart, days]) => {
+  return periods(history, resolution).flatMap(([start, days]) => {
     const mastery = days.map(day => day.mastery).filter(snapshot => snapshot !== null).at(-1);
-    return mastery ? [{ weekStart, ...mastery }] : [];
+    return mastery ? [{ periodStart: start, ...mastery }] : [];
   });
 }
 

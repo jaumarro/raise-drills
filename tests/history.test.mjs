@@ -42,13 +42,13 @@ test('results merge into the period they happened in, per drill', () => {
   logDrillResult(history, 'prose', { ms: 8000, errors: 0, at: sunday });
   logDrillResult(history, 'keys', { ms: 700, errors: 1, at: nextMonday });
   assert.deepEqual(accuracyRows(history, 'week'), [
-    { weekStart: '2026-09-07', drill: 'prose', accuracy: 50 },
-    { weekStart: '2026-09-14', drill: 'keys', accuracy: 50 },
+    { periodStart: '2026-09-07', drill: 'prose', accuracy: 50 },
+    { periodStart: '2026-09-14', drill: 'keys', accuracy: 50 },
   ]);
-  assert.deepEqual(accuracyRows(history, 'day').map(row => row.weekStart), ['2026-09-07', '2026-09-13', '2026-09-14']);
+  assert.deepEqual(accuracyRows(history, 'day').map(row => row.periodStart), ['2026-09-07', '2026-09-13', '2026-09-14']);
   assert.deepEqual(accuracyRows(history, 'month'), [
-    { weekStart: '2026-09-01', drill: 'prose', accuracy: 50 },
-    { weekStart: '2026-09-01', drill: 'keys', accuracy: 50 },
+    { periodStart: '2026-09-01', drill: 'prose', accuracy: 50 },
+    { periodStart: '2026-09-01', drill: 'keys', accuracy: 50 },
   ]);
 });
 
@@ -83,7 +83,7 @@ test('each period keeps its latest mastery snapshot', () => {
   logMastery(history, { new: 90, learning: 4, mastered: 0 }, monday);
   logMastery(history, { new: 80, learning: 10, mastered: 4 }, sunday);
   logDrillResult(history, 'keys', { ms: 500, errors: 0, at: nextMonday });
-  assert.deepEqual(masteryRows(history, 'week'), [{ weekStart: '2026-09-07', new: 80, learning: 10, mastered: 4 }]);
+  assert.deepEqual(masteryRows(history, 'week'), [{ periodStart: '2026-09-07', new: 80, learning: 10, mastered: 4 }]);
   assert.equal(masteryRows(history, 'day').length, 2);
 });
 

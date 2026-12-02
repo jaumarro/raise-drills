@@ -10,7 +10,7 @@ export const DRILLS = [
   { id: 'chords', label: 'Chords', color: 'peach' },
 ] as const;
 
-export type Speedup = { weekStart: string; drill: string; label: string; speedup: number };
+export type Speedup = { periodStart: string; drill: string; label: string; speedup: number };
 
 // Items differ in size (a key, a whole line), so each drill is measured against its own first week.
 export const drillSpeedups = (rows: DrillSpeed[]): Speedup[] => speedupsFor(rows, DRILLS);

@@ -11,8 +11,8 @@ const PERCENT = { type: 'unit', label: '%' } as const;
 
 export function speedData(rows: Speedup[], period: Resolution): Data {
   return {
-    columns: [{ key: 'weekStart', label: PERIOD_HEADING[period] }, { key: 'drill', label: 'Drill' }, { key: 'speedup', label: `Times faster than its first ${period}`, valueFormat: { type: 'unit', label: '×', side: 'before' } }],
-    rows: rows.map(({ weekStart, label, speedup }) => ({ weekStart, drill: label, speedup })),
+    columns: [{ key: 'periodStart', label: PERIOD_HEADING[period] }, { key: 'drill', label: 'Drill' }, { key: 'speedup', label: `Times faster than its first ${period}`, valueFormat: { type: 'unit', label: '×', side: 'before' } }],
+    rows: rows.map(({ periodStart, label, speedup }) => ({ periodStart, drill: label, speedup })),
   };
 }
 
@@ -21,7 +21,7 @@ type ChartDrill = (typeof DRILLS)[number];
 // Every line starts at 1×, so the axis starts there too and the fan uses the whole plot.
 export function speedSpec(colors: Colors, drills: readonly ChartDrill[]): Spec {
   return pipe(
-    createSpec({ x: 'weekStart', y: 'speedup', color: 'drill' }),
+    createSpec({ x: 'periodStart', y: 'speedup', color: 'drill' }),
     geom.line(),
     geom.point({ interactive: false }),
     scale.x(),
@@ -107,14 +107,14 @@ export const MASTERY_STATES = [
 
 export function masteryData(rows: Mastery[], period: Resolution): Data {
   return {
-    columns: [{ key: 'weekStart', label: PERIOD_HEADING[period] }, { key: 'state', label: 'State' }, { key: 'items', label: 'Keys' }],
-    rows: rows.flatMap(row => MASTERY_STATES.map(state => ({ weekStart: row.weekStart, state: state.label, items: row[state.id] }))),
+    columns: [{ key: 'periodStart', label: PERIOD_HEADING[period] }, { key: 'state', label: 'State' }, { key: 'items', label: 'Keys' }],
+    rows: rows.flatMap(row => MASTERY_STATES.map(state => ({ periodStart: row.periodStart, state: state.label, items: row[state.id] }))),
   };
 }
 
 export function masterySpec(colors: Colors): Spec {
   return pipe(
-    createSpec({ x: 'weekStart', y: 'items', color: 'state' }),
+    createSpec({ x: 'periodStart', y: 'items', color: 'state' }),
     geom.bar({ position: 'stack' }),
     scale.x(),
     scale.y.continuous(),

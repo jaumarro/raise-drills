@@ -43,29 +43,29 @@ test('the next comparable point is named for the period', () => {
 
 test('each drill is measured against its own first period', () => {
   const speedups = drillSpeedups([
-    { weekStart: W1, drill: 'keys', medianMs: 2000 },
-    { weekStart: W2, drill: 'keys', medianMs: 1000 },
-    { weekStart: W2, drill: 'prose', medianMs: 9000 },
-    { weekStart: W3, drill: 'prose', medianMs: 6000 },
+    { periodStart: W1, drill: 'keys', medianMs: 2000 },
+    { periodStart: W2, drill: 'keys', medianMs: 1000 },
+    { periodStart: W2, drill: 'prose', medianMs: 9000 },
+    { periodStart: W3, drill: 'prose', medianMs: 6000 },
   ], DRILLS);
-  assert.deepEqual(speedups.map(row => [row.drill, row.weekStart, row.speedup]), [
+  assert.deepEqual(speedups.map(row => [row.drill, row.periodStart, row.speedup]), [
     ['keys', W1, 1], ['keys', W2, 2], ['prose', W2, 1], ['prose', W3, 1.5],
   ]);
 });
 
 test('the speed chart keeps only drills seen in two periods', () => {
   const speedups = drillSpeedups([
-    { weekStart: W1, drill: 'keys', medianMs: 2000 },
-    { weekStart: W2, drill: 'keys', medianMs: 1000 },
-    { weekStart: W2, drill: 'prose', medianMs: 9000 },
+    { periodStart: W1, drill: 'keys', medianMs: 2000 },
+    { periodStart: W2, drill: 'keys', medianMs: 1000 },
+    { periodStart: W2, drill: 'prose', medianMs: 9000 },
   ], DRILLS);
   assert.deepEqual(comparableSpeedups(speedups).map(row => row.drill), ['keys', 'keys']);
 });
 
 test('speed makes no claim until a drill has two periods', () => {
   const speedups = drillSpeedups([
-    { weekStart: W1, drill: 'keys', medianMs: 2000 },
-    { weekStart: W2, drill: 'prose', medianMs: 9000 },
+    { periodStart: W1, drill: 'keys', medianMs: 2000 },
+    { periodStart: W2, drill: 'prose', medianMs: 9000 },
   ], DRILLS);
   assert.equal(speedTakeaway(speedups, 'week'), null);
   assert.equal(speedTakeaway([], 'week'), null);
@@ -73,37 +73,37 @@ test('speed makes no claim until a drill has two periods', () => {
 
 test('speed names one drill plainly and counts the rest honestly', () => {
   const one = drillSpeedups([
-    { weekStart: W1, drill: 'keys', medianMs: 2000 },
-    { weekStart: W2, drill: 'keys', medianMs: 1000 },
-    { weekStart: W2, drill: 'code', medianMs: 5000 },
+    { periodStart: W1, drill: 'keys', medianMs: 2000 },
+    { periodStart: W2, drill: 'keys', medianMs: 1000 },
+    { periodStart: W2, drill: 'code', medianMs: 5000 },
   ], DRILLS);
   assert.equal(speedTakeaway(one, 'week'), 'Keys is at 2.0× its first-week speed.');
   assert.equal(speedTakeaway(one, 'day'), 'Keys is at 2.0× its first-day speed.');
 
   const mixed = drillSpeedups([
-    { weekStart: W1, drill: 'keys', medianMs: 2000 },
-    { weekStart: W2, drill: 'keys', medianMs: 1000 },
-    { weekStart: W1, drill: 'prose', medianMs: 9000 },
-    { weekStart: W2, drill: 'prose', medianMs: 10000 },
+    { periodStart: W1, drill: 'keys', medianMs: 2000 },
+    { periodStart: W2, drill: 'keys', medianMs: 1000 },
+    { periodStart: W1, drill: 'prose', medianMs: 9000 },
+    { periodStart: W2, drill: 'prose', medianMs: 10000 },
   ], DRILLS);
   assert.equal(speedTakeaway(mixed, 'week'), '1 of 2 drills are faster than in their first week. Keys gained most at 2.0×, Prose is at 0.9×.');
 
   const slower = drillSpeedups([
-    { weekStart: W1, drill: 'keys', medianMs: 1000 },
-    { weekStart: W2, drill: 'keys', medianMs: 1250 },
-    { weekStart: W1, drill: 'prose', medianMs: 9000 },
-    { weekStart: W2, drill: 'prose', medianMs: 10000 },
+    { periodStart: W1, drill: 'keys', medianMs: 1000 },
+    { periodStart: W2, drill: 'keys', medianMs: 1250 },
+    { periodStart: W1, drill: 'prose', medianMs: 9000 },
+    { periodStart: W2, drill: 'prose', medianMs: 10000 },
   ], DRILLS);
   assert.match(speedTakeaway(slower, 'month') ?? '', /^No drill is faster than in its first month yet\. Prose is closest/);
 });
 
 test('"every drill" is scoped when some drills have one period only', () => {
   const speedups = drillSpeedups([
-    { weekStart: W1, drill: 'keys', medianMs: 2000 },
-    { weekStart: W2, drill: 'keys', medianMs: 1000 },
-    { weekStart: W1, drill: 'prose', medianMs: 9000 },
-    { weekStart: W2, drill: 'prose', medianMs: 6000 },
-    { weekStart: W2, drill: 'code', medianMs: 5000 },
+    { periodStart: W1, drill: 'keys', medianMs: 2000 },
+    { periodStart: W2, drill: 'keys', medianMs: 1000 },
+    { periodStart: W1, drill: 'prose', medianMs: 9000 },
+    { periodStart: W2, drill: 'prose', medianMs: 6000 },
+    { periodStart: W2, drill: 'code', medianMs: 5000 },
   ], DRILLS);
   assert.match(speedTakeaway(speedups, 'day') ?? '', /^Every drill with two days of practice is faster than in its first day\./);
   assert.match(speedTakeaway(speedups.filter(row => row.drill !== 'code'), 'week') ?? '', /^Every drill is faster than in its first week\./);
@@ -111,8 +111,8 @@ test('"every drill" is scoped when some drills have one period only', () => {
 
 test('accuracy shows current values without a comparison in a drill\'s first period', () => {
   const ends = accuracyEnds([
-    { weekStart: W1, drill: 'keys', accuracy: 91 },
-    { weekStart: W1, drill: 'code', accuracy: 78.5 },
+    { periodStart: W1, drill: 'keys', accuracy: 91 },
+    { periodStart: W1, drill: 'code', accuracy: 78.5 },
   ], DRILLS);
   assert.deepEqual(ends.map(end => [end.id, end.first, end.last]), [['keys', null, 91], ['code', null, 78.5]]);
   assert.equal(accuracyTakeaway(ends, 'week'), 'Keys is most accurate at 91%, Code least at 78.5%. The comparison starts next week.');
@@ -122,11 +122,11 @@ test('accuracy shows current values without a comparison in a drill\'s first per
 
 test('accuracy compares only drills with two periods', () => {
   const ends = accuracyEnds([
-    { weekStart: W1, drill: 'keys', accuracy: 80 },
-    { weekStart: W3, drill: 'keys', accuracy: 90 },
-    { weekStart: W1, drill: 'prose', accuracy: 95 },
-    { weekStart: W2, drill: 'prose', accuracy: 93 },
-    { weekStart: W3, drill: 'code', accuracy: 70 },
+    { periodStart: W1, drill: 'keys', accuracy: 80 },
+    { periodStart: W3, drill: 'keys', accuracy: 90 },
+    { periodStart: W1, drill: 'prose', accuracy: 95 },
+    { periodStart: W2, drill: 'prose', accuracy: 93 },
+    { periodStart: W3, drill: 'code', accuracy: 70 },
   ], DRILLS);
   assert.equal(accuracyTakeaway(ends, 'week'), '1 of 2 drills miss less than in their first week. Keys gained most, from 80% to 90%.');
   assert.equal(accuracyTakeaway(ends.filter(end => end.id === 'keys'), 'month'), 'Keys went from 80% to 90% since its first month.');
@@ -153,10 +153,10 @@ test('layer names read as numbers when they are numbered', () => {
 
 test('mastery reports the latest snapshot and the change only when there is one', () => {
   assert.equal(masteryTakeaway([], 'week'), null);
-  assert.equal(masteryTakeaway([{ weekStart: W1, new: 0, learning: 0, mastered: 0 }], 'week'), null);
-  assert.equal(masteryTakeaway([{ weekStart: W1, new: 80, learning: 14, mastered: 0 }], 'week'), '0 of 94 keys mastered, 80 still new.');
+  assert.equal(masteryTakeaway([{ periodStart: W1, new: 0, learning: 0, mastered: 0 }], 'week'), null);
+  assert.equal(masteryTakeaway([{ periodStart: W1, new: 80, learning: 14, mastered: 0 }], 'week'), '0 of 94 keys mastered, 80 still new.');
   assert.equal(
-    masteryTakeaway([{ weekStart: W1, new: 80, learning: 14, mastered: 0 }, { weekStart: W2, new: 60, learning: 24, mastered: 10 }], 'day'),
+    masteryTakeaway([{ periodStart: W1, new: 80, learning: 14, mastered: 0 }, { periodStart: W2, new: 60, learning: 24, mastered: 10 }], 'day'),
     '10 of 94 keys mastered, 60 still new. Up from 0 in your first day.'
   );
 });

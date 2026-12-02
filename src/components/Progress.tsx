@@ -54,9 +54,9 @@ const times = (speedup: number) => `${speedup.toFixed(1)}×`;
 const signed = (change: number) => (change > 0 ? `+${change.toFixed(1)}` : change.toFixed(1));
 
 function speedTable(rows: Speedup[], period: Resolution): ReactNode[][] {
-  const starts = [...new Set(rows.map(row => row.weekStart))].sort();
+  const starts = [...new Set(rows.map(row => row.periodStart))].sort();
   const drills = drillsIn(rows);
-  const cell = (drill: string, start: string) => rows.find(row => row.drill === drill && row.weekStart === start)?.speedup;
+  const cell = (drill: string, start: string) => rows.find(row => row.drill === drill && row.periodStart === start)?.speedup;
   return starts.map(start => [periodLabel(start, period), ...drills.map(drill => {
     const speedup = cell(drill.id, start);
     return speedup === undefined ? '' : times(speedup);
@@ -128,7 +128,7 @@ function KeyErrorFigure({ rows }: { rows: Rows['keyErrors'] }) {
 function MasteryFigure({ rows, period }: { rows: Rows['mastery']; period: Resolution }) {
   const takeaway = masteryTakeaway(rows, period);
   if (!takeaway) return <ProgressFigure question="How much of my layout have I mastered?" takeaway="Mastery appears after a keys drill session." />;
-  const tableRows = rows.map(row => [periodLabel(row.weekStart, period), row.new, row.learning, row.mastered]);
+  const tableRows = rows.map(row => [periodLabel(row.periodStart, period), row.new, row.learning, row.mastered]);
   return (
     <ProgressFigure
       question="How much of my layout have I mastered?"

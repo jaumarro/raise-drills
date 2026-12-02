@@ -5,11 +5,11 @@ import { periodStart } from './history.mjs';
 /** @typedef {import('./history.mjs').Resolution} Resolution */
 /** @typedef {import('./history.mjs').History} History */
 /** @typedef {{ id: string, label: string }} DrillLabel */
-/** @typedef {{ weekStart: string, drill: string, medianMs: number }} SpeedRow */
-/** @typedef {{ weekStart: string, drill: string, accuracy: number }} AccuracyRow */
-/** @typedef {{ weekStart: string, new: number, learning: number, mastered: number }} MasteryRow */
+/** @typedef {{ periodStart: string, drill: string, medianMs: number }} SpeedRow */
+/** @typedef {{ periodStart: string, drill: string, accuracy: number }} AccuracyRow */
+/** @typedef {{ periodStart: string, new: number, learning: number, mastered: number }} MasteryRow */
 /** @typedef {{ key: string, layer: string, presses: number, errors: number, errorRate: number }} KeyErrorRow */
-/** @typedef {{ weekStart: string, drill: string, label: string, speedup: number }} Speedup */
+/** @typedef {{ periodStart: string, drill: string, label: string, speedup: number }} Speedup */
 /** @typedef {{ id: string, label: string, first: number | null, last: number }} AccuracyEnds */
 /** @typedef {'no-layout' | 'empty' | 'first-period' | 'trend'} ProgressState */
 
@@ -45,16 +45,16 @@ export function nextPeriod(/** @type {Resolution} */ period) {
 /** @returns {Speedup[]} */
 export function drillSpeedups(/** @type {SpeedRow[]} */ rows, /** @type {readonly DrillLabel[]} */ drills) {
   return drills.flatMap(drill => {
-    const own = rows.filter(row => row.drill === drill.id && row.medianMs > 0).sort((a, b) => a.weekStart.localeCompare(b.weekStart));
+    const own = rows.filter(row => row.drill === drill.id && row.medianMs > 0).sort((a, b) => a.periodStart.localeCompare(b.periodStart));
     const base = own[0]?.medianMs;
     if (!base) return [];
-    return own.map(row => ({ weekStart: row.weekStart, drill: drill.id, label: drill.label, speedup: Math.round((100 * base) / row.medianMs) / 100 }));
+    return own.map(row => ({ periodStart: row.periodStart, drill: drill.id, label: drill.label, speedup: Math.round((100 * base) / row.medianMs) / 100 }));
   });
 }
 
 /** Speedups of drills seen in two periods or more. A lone period would headline as a flat trend it never had. */
 export function comparableSpeedups(/** @type {Speedup[]} */ rows) {
-  return rows.filter(row => rows.some(other => other.drill === row.drill && other.weekStart !== row.weekStart));
+  return rows.filter(row => rows.some(other => other.drill === row.drill && other.periodStart !== row.periodStart));
 }
 
 const times = (/** @type {number} */ speedup) => `${speedup.toFixed(1)}×`;
@@ -66,7 +66,7 @@ function latestComparable(/** @type {Speedup[]} */ rows) {
   for (const row of rows) byDrill.set(row.drill, [...(byDrill.get(row.drill) ?? []), row]);
   return [...byDrill.values()]
     .filter(own => own.length > 1)
-    .map(own => own.reduce((latest, row) => (row.weekStart > latest.weekStart ? row : latest)))
+    .map(own => own.reduce((latest, row) => (row.periodStart > latest.periodStart ? row : latest)))
     .sort((a, b) => b.speedup - a.speedup);
 }
 
@@ -99,7 +99,7 @@ export function speedTakeaway(/** @type {Speedup[]} */ rows, /** @type {Resoluti
 /** @returns {AccuracyEnds[]} `first` is null for a drill seen in one period only. */
 export function accuracyEnds(/** @type {AccuracyRow[]} */ rows, /** @type {readonly DrillLabel[]} */ drills) {
   return drills.flatMap(drill => {
-    const own = rows.filter(row => row.drill === drill.id).sort((a, b) => a.weekStart.localeCompare(b.weekStart));
+    const own = rows.filter(row => row.drill === drill.id).sort((a, b) => a.periodStart.localeCompare(b.periodStart));
     if (!own.length) return [];
     const first = own.length > 1 ? own[0].accuracy : null;
     return [{ id: drill.id, label: drill.label, first, last: own[own.length - 1].accuracy }];
