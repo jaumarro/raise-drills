@@ -26,7 +26,6 @@ try {
   await page.addScriptTag({ content: source });
   await page.evaluate(data => { window.data = data; Math.random = () => 0; window.dispose = mountTrainer(document.querySelector('#root'), data); }, bundle);
   const stage = page.locator('#root [data-trainer-id="stage"]');
-  assert.match(await page.locator('#root [data-trainer-id="layoutName"]').innerText(), /94 drillable keys/);
   await page.locator('#root [data-layer="1"]').click();
   assert.match(await page.locator('#root [data-trainer-id="board"]').innerText(), /KP 7/);
   await page.locator('#root [data-layer="2"]').click();

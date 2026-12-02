@@ -3,7 +3,6 @@
 color:var(--ink); min-width:0;
 [hidden]{display:none!important}
 .session-controls{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);font-size:var(--text-md);color:var(--muted)}
-.trainer-layout-name{width:100%;font-size:var(--text-sm);color:var(--muted)}
 .stage{cursor:text}
 &:fullscreen{padding:var(--space-8);background:var(--bg);overflow:auto}
 

@@ -1129,7 +1129,6 @@ function applyLayout(json,source){
   const parsed=parseLayout(json);
   layout=parsed; keyItems=buildKeyItems(parsed);
   element('variant').querySelector('option[value="auto"]').textContent=`Auto (${parsed.variant.toUpperCase()})`;
-  element('layoutName').textContent=`${parsed.product||parsed.name} · ${parsed.layers.filter(l=>l.used).length} layers · ${keyItems.length} drillable keys`;
   const ll=element('layerlist'); ll.innerHTML='';
   parsed.layers.forEach((l,i)=>{ if(!l.used){return;} const b=document.createElement('button'); b.dataset.layer=i; b.textContent=l.name; ll.appendChild(b); });
   showLayer=parsed.defaultLayer;
