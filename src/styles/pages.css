@@ -19,9 +19,12 @@
 }
 
 .policy-page {
-  max-width: 830px;
   padding-top: var(--space-16);
   padding-bottom: var(--space-16);
+}
+
+.policy-page > * {
+  max-width: var(--reading-measure);
 }
 
 .policy-back {

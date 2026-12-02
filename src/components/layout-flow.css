@@ -139,6 +139,7 @@
 }
 
 .layout-onboarding { padding-block: var(--space-16) 96px; }
+.layout-onboarding > * { max-width: var(--reading-measure); }
 
 .layout-lede { margin-bottom: var(--space-8); }
 
