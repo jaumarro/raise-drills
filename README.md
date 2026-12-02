@@ -63,7 +63,6 @@ Fonts are served locally. No analytics, account system, advertising, or tracking
 - Raise 2 only; Defy support is deferred until hardware validation is available.
 - Browser events reveal firmware output, not the identity of the physical switch.
 - Pure layer holds, duplicate outputs, certain media keys, and browser/OS-reserved shortcuts cannot always be distinguished or received.
-- Modifier and layer hints remain useful, but thumb calibration needs a probe key that differs across used layers.
 - The current chord library primarily describes macOS WebStorm/readline/tmux conventions.
 - Tab remains available for navigating the app; the trainer excludes reserved navigation keys from random Keys prompts.
 

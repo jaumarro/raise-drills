@@ -30,8 +30,8 @@ npm run build:legacy # original single-file trainer -> dist/index.html
 - Scoring is on outcome, never on the physical key: the browser only sees what the firmware emits, so macros, superkeys and layer holds all count through what came out.
 - Nothing about a specific layout is hard-coded except the bundled demo.
 - The Raise 2 board is drawn from geometry measured off Dygma's printable PDF (`RAISE_GEOM_*`, key units). Other models use Bazecor's drawing (`BAZECOR_GEOM`) scaled from its 77.5 px unit.
-- Which matrix slot sits under which thumb cap is not in the export. Defaults per Raise generation live in `RAISE_SLOTS` / `RAISE_LOWER_SLOT`; thumb calibration overrides them per browser via `prefs.thumbMap`.
-- Browser storage keys: `raise.stats.v1` (leitner boxes), `raise.prefs.v1` (languages, legend, learned glyphs, thumb map, shape override), `raise.layout.v1` (last loaded export), plus `raise.*` UI preferences.
+- Which matrix slot sits under which thumb cap is fixed by the board's wiring per Raise generation (`RAISE_SLOTS` / `RAISE_LOWER_SLOT`) and matches Bazecor's drawing. Don't add a calibration step for it.
+- Browser storage keys: `raise.stats.v1` (leitner boxes), `raise.prefs.v1` (languages, legend, learned glyphs, shape override), `raise.layout.v1` (last loaded export), plus `raise.*` UI preferences.
 - Never commit a personal Bazecor export: macros can contain private text.
 
 ## Conventions

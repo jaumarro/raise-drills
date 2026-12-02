@@ -83,6 +83,8 @@ All Dygma boards report `rows: 5, columns: 16`, index = row·16 + column. Which 
 
 The stock Raise 2 layout still assigns 71 (a Raise 1 leftover); it is not a physical key.
 
+The index under each cap is fixed by the wiring, so it is the same on every board of a model. Bazecor never asks which thumb is which: it draws each index at a fixed spot. A real Raise 2 ISO export matched this table exactly (Alt on 67, Space on 68, layer holds on 69 and 70).
+
 Row 4 columns 22, 38, 57 are never physical on a Raise; 49 exists only on ISO (`<>`), 48 is the wide ANSI Shift.
 
 ## Geometry
