@@ -70,7 +70,11 @@ Use [the hardware checklist](docs/hardware-checklist.md) for real Raise 2 valida
 
 ## Provenance and launch preparation
 
-The bundled export is the original stock demo; no personal export is included. Bazecor-derived reference data retains GPL-3.0-only provenance; see [source notes](docs/bazecor-notes.md), `public/licenses/`, and the Credits page. App code and third-party material are not automatically covered by a single repository-wide license; choose an app-code license deliberately before public source distribution.
+The bundled export is the original stock demo; no personal export is included. Bazecor-derived reference data retains GPL-3.0-only provenance; see [source notes](docs/bazecor-notes.md), `public/licenses/`, and the Credits page.
+
+## License
+
+Raise Drills is licensed under the GNU General Public License v3.0 only. See [LICENSE](LICENSE). Bundled fonts, icons and libraries keep their own licenses, listed in `public/licenses/`.
 
 Policy pages describe implemented behavior. Before a public launch, confirm operator/contact details and hosting disclosures applicable to the service and jurisdiction. The existing LinkedIn attribution is not a substitute for any additional legally required operator details.
 

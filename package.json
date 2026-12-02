@@ -2,6 +2,7 @@
   "name": "dygma-drills",
   "version": "0.2.0",
   "private": true,
+  "license": "GPL-3.0-only",
   "type": "module",
   "packageManager": "pnpm@11.17.0",
   "description": "Typing, navigation and shortcut drills that read a Bazecor layout export",
