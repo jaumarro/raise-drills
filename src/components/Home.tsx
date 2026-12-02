@@ -31,7 +31,7 @@ export function Home() {
           <div className="studio-bottomline"><span><Layers3 size={14} aria-hidden="true" /> Click a layer to see what each key does on it.</span><Link href="/layout">{record ? "Manage layout" : "Load your own layout"} <ArrowRight size={14} aria-hidden="true" /></Link></div>
           <span className="studio-corner top-left" aria-hidden="true" /><span className="studio-corner top-right" aria-hidden="true" /><span className="studio-corner bottom-left" aria-hidden="true" /><span className="studio-corner bottom-right" aria-hidden="true" />
         </div>
-        <div className="hero-footnote"><span><ShieldCheck size={14} aria-hidden="true" /> Runs in your browser. Your layout is never uploaded.</span><span>RAISE 2 · ISO + ANSI · NO ACCOUNT NEEDED</span><a href="#drills" aria-label="See the drills"><ArrowDown size={17} /></a></div>
+        <div className="hero-footnote"><span><ShieldCheck size={14} aria-hidden="true" /> Runs in your browser. Your layout is never uploaded.</span><span>Works with ISO and ANSI. No account needed.</span><a href="#drills" aria-label="See the drills"><ArrowDown size={17} /></a></div>
       </section>
       <section id="drills" className="drills-section page-container" aria-labelledby="drills-title">
         <div className="section-heading"><div><span className="eyebrow">FIVE DRILLS</span><h2 id="drills-title">Where to start</h2></div><p>Start with Keys.<br />Move on when it feels easy.</p></div>
