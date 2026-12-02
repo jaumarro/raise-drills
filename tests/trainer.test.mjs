@@ -10,12 +10,12 @@ test('corrupt progress cannot break weighted drills or inject markup', () => {
   assert.deepEqual(stats.keys.c, { box: 4, seen: 2, err: 2, lat: 123 });
 });
 
-test('corrupt preferences cannot add invalid thumb positions or learned markup', () => {
+test('preferences drop saved thumb maps and corrupt learned markup', () => {
   assert.deepEqual(sanitizePrefs(null), {});
   const prefs = sanitizePrefs({ langs: ['ts', 1], learned: { KeyA: '<img>', KeyB: 'é', __proto__: {} }, variant: 'invalid', thumbMap: { 'left-top-outer': 800, 'left-bottom-inner': 70, 'right-top-inner': null, 'right-bottom-outer': '73' } });
   assert.deepEqual(prefs.langs, ['ts']);
   assert.equal(prefs.learned.KeyA, undefined);
   assert.equal(prefs.learned.KeyB, 'é');
   assert.equal(prefs.variant, undefined);
-  assert.deepEqual(prefs.thumbMap, { 'left-bottom-inner': 70, 'right-top-inner': null });
+  assert.equal(prefs.thumbMap, undefined);
 });

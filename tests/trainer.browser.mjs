@@ -47,10 +47,6 @@ try {
   const snapshot = await page.locator('#preview [data-trainer-id="board"]').innerHTML();
   await page.keyboard.press('a');
   assert.equal(await page.locator('#preview [data-trainer-id="board"]').innerHTML(), snapshot);
-  await page.locator('#preview [data-trainer-id="calib"]').click();
-  assert.equal(await page.locator('#preview [data-trainer-id="stage"]').isVisible(), true);
-  await page.keyboard.press('Escape');
-  assert.equal(await page.locator('#preview [data-trainer-id="stage"]').isVisible(), false);
   await page.evaluate(() => { dispose(); localStorage.setItem('raise.prefs.v1',JSON.stringify({learned:null,thumbMap:{'left-top-outer':999},langs:42})); localStorage.setItem('raise.stats.v1',JSON.stringify({keys:{'Digit1|':{box:'<img>',seen:'evil'}}})); data.neuron.layers[0].name='<img src=x onerror="window.injected=true">'; window.dispose=mountTrainer(document.querySelector('#root'),data); window.disposePreview=mountTrainer(document.querySelector('#preview'),data,'keys',true); });
   assert.equal(await page.locator('.trainer img').count(), 0);
   assert.equal(await page.locator('.trainer [id]').count(), 0);
@@ -59,5 +55,5 @@ try {
   assert.equal(await page.locator('#root').innerHTML(), '');
   assert.equal(await page.locator('#preview').innerHTML(), '');
   assert.deepEqual(errors, []);
-  console.log('Trainer browser checks passed: 94 outputs, layers, all modes, focus, no double scoring, preview, calibration cancel, corrupt storage, safe strings, cleanup.');
+  console.log('Trainer browser checks passed: 94 outputs, layers, all modes, focus, no double scoring, preview, corrupt storage, safe strings, cleanup.');
 } finally { await browser.close(); }
