@@ -1040,6 +1040,7 @@ function applyLayout(json,source){
   showLayer=parsed.defaultLayer;
 
   if(preview){currentMarks=new Map();routeLayer=parsed.defaultLayer;paint();}else{next();}
+  element('variant').querySelector('option[value="auto"]').textContent=`Auto (${parsed.variant.toUpperCase()})`;
 }
 
 applyLayout(exportData, '');
