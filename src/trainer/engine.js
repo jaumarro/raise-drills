@@ -236,6 +236,13 @@ function posAliases(layout,pos){
   const owner=twins.find(p=>assigned.has(p)); return owner!==undefined?[owner,pos]:[pos];
 }
 
+// While practicing, the thumb row has to stay on screen with the prompt: shrink keys rather than push it below the fold.
+function fitHeightUnit(wrap,deck,heightUnits){
+  if(preview||!heightUnits){return Infinity;}
+  const top=wrap.getBoundingClientRect().top+window.scrollY;
+  const room=window.innerHeight-top-parseFloat(deck.paddingTop)-parseFloat(deck.paddingBottom)-12;
+  return Math.max(MIN_FIT_UNIT,Math.floor(room/heightUnits));
+}
 function renderBoard(layout,L,marks){
   const board=element('board'); board.innerHTML='';
   const unused=pos=>layout.layers.every(l=>{const k=l.keys[pos];return k.kind==='none'||k.kind==='transparent';});
@@ -257,7 +264,8 @@ function renderBoard(layout,L,marks){
   const widthUnits=isRaise(layout)?15+RAISE_SPLIT:(model?bazecorExtent(model).w/BAZECOR_UNIT:15);
   const deck=getComputedStyle(board.parentElement);
   const room=board.parentElement.clientWidth-parseFloat(deck.paddingLeft)-parseFloat(deck.paddingRight);
-  const unit=Math.max(20,Math.min(UNIT,Math.floor(room/widthUnits)));
+  const heightUnits=isRaise(layout)?6:(model?(bazecorExtent(model).h+10)/BAZECOR_UNIT:0);
+  const unit=Math.max(20,Math.min(UNIT,Math.floor(room/widthUnits),fitHeightUnit(board.parentElement,deck,heightUnits)));
   const place=(el,[x,y,w=1,h=1,shape],side)=>{
     const gap=side==='right'?RAISE_SPLIT:0;
     el.classList.add('geo'); if(shape){el.classList.add(shape);}
@@ -305,7 +313,7 @@ function renderBoard(layout,L,marks){
 /* Raise geometry in key units (x, y, width, height), measured off Dygma's 1:1 printable (53.2pt pitch).
    Right-half x is global on a 15u row; the split gap is added at render. ISO and ANSI differ only in
    left Shift, the ISO <> key, the Enter shape and the backslash position. */
-const UNIT=58, RAISE_SPLIT=0.75;
+const UNIT=58, MIN_FIT_UNIT=38, RAISE_SPLIT=0.75;
 
 /* Bazecor's own drawings (SVG px, 77.5 px per key unit) for the boards we have no printable for. */
 const BAZECOR_GEOM={};
@@ -842,14 +850,15 @@ listen(root,'keyup',e=>{ if(!layout||e.target!==stage){return;} trackUp(e); });
 listen(window,'resize',()=>{ if(layout){paint();} });
 function clearPressed(){if(!layout){return;}down.clear();downAt.clear();inferredLayer=null;showLayer=routeLayer;paint();element('liveMods').textContent='–';element('liveLayer').textContent='';}
 listen(window,'blur',clearPressed);
-listen(stage,'blur',()=>{clearPressed();element('focus-status').textContent='Paused · focus the practice area to continue';element('resume').hidden=false;});
-listen(stage,'focus',()=>{element('focus-status').textContent='Listening · Tab leaves practice';element('resume').hidden=true;});
+listen(stage,'blur',()=>{clearPressed();element('focus-status').textContent='Paused';element('resume').hidden=false;});
+listen(stage,'focus',()=>{element('focus-status').textContent='Listening';element('resume').hidden=true;});
 listen(window,'storage',e=>{
   if(e.key===STORE||e.key===null){stats=readStats();if(!preview){renderStats(mode);}}
   if(e.key===HISTORY_KEY||e.key===null){history=readHistory();}
 });
 const resizeObserver=typeof ResizeObserver==='undefined'?null:new ResizeObserver(()=>{if(layout){paint();}});
 resizeObserver?.observe(root);
+if(!preview){listen(window,'resize',()=>{if(layout){paint();}});}
 function focusPractice(){if(!preview){stage.focus({preventScroll:true});}}
 function refresh(){if(preview){paint();}else{next();}}
 
