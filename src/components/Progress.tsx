@@ -110,18 +110,20 @@ export function Progress({ sample }: { sample: ProgressSample }) {
         chart={<AccuracyChart rows={accuracy} />}
         table={<Table caption="Accuracy per drill, first week against last" head={['Drill', 'Week 1', 'Now', 'Change']} rows={accuracyEnds(accuracy).map(row => [row.label, `${row.first}%`, `${row.last}%`, `+${(row.last - row.first).toFixed(1)}`])} />}
       />
-      <ProgressFigure
-        question="Where do I still fail?"
-        takeaway={keyErrorTakeaway(keyErrors)}
-        chart={<KeyErrorChart rows={keyErrors} />}
-        table={<Table caption="Errors per key and layer, worst first" head={['Key', 'Layer', 'Presses', 'Errors', 'Error rate']} rows={[...keyErrors].sort((a, b) => b.errorRate - a.errorRate).map(row => [<kbd key="key">{row.key}</kbd>, row.layer, row.presses, row.errors, `${row.errorRate}%`])} />}
-      />
-      <ProgressFigure
-        question="How much of my layout have I mastered?"
-        takeaway={masteryTakeaway(mastery)}
-        chart={<MasteryChart rows={mastery} />}
-        table={<Table caption="Drillable keys by state" head={['Week', 'New', 'Learning', 'Mastered']} rows={mastery.map((row, index) => [weekLabel(index), row.new, row.learning, row.mastered])} />}
-      />
+      <div className="progress-pair">
+        <ProgressFigure
+          question="Where do I still fail?"
+          takeaway={keyErrorTakeaway(keyErrors)}
+          chart={<KeyErrorChart rows={keyErrors} />}
+          table={<Table caption="Errors per key and layer, worst first" head={['Key', 'Layer', 'Presses', 'Errors', 'Error rate']} rows={[...keyErrors].sort((a, b) => b.errorRate - a.errorRate).map(row => [<kbd key="key">{row.key}</kbd>, row.layer, row.presses, row.errors, `${row.errorRate}%`])} />}
+        />
+        <ProgressFigure
+          question="How much of my layout have I mastered?"
+          takeaway={masteryTakeaway(mastery)}
+          chart={<MasteryChart rows={mastery} />}
+          table={<Table caption="Drillable keys by state" head={['Week', 'New', 'Learning', 'Mastered']} rows={mastery.map((row, index) => [weekLabel(index), row.new, row.learning, row.mastered])} />}
+        />
+      </div>
     </div>
   );
 }

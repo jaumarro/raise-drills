@@ -17,9 +17,12 @@ export function AccuracyChart({ rows }: { rows: DrillAccuracy[] }) {
   return <ThemedGraph data={data} buildSpec={accuracySpec} />;
 }
 
+// Eight columns still read at half the page; the full list stays in the table.
+const CHART_KEYS = 8;
+
 export function KeyErrorChart({ rows }: { rows: KeyErrors[] }) {
-  const data = useMemo(() => keyErrorData(rows), [rows]);
-  const keyOrder = useMemo(() => worstKeysFirst(rows), [rows]);
+  const keyOrder = useMemo(() => worstKeysFirst(rows).slice(0, CHART_KEYS), [rows]);
+  const data = useMemo(() => keyErrorData(rows.filter(row => keyOrder.includes(tileKey(row.key)))), [rows, keyOrder]);
   const buildSpec = useCallback((colors: Colors) => keyErrorSpec(colors, keyOrder), [keyOrder]);
   return <ThemedGraph data={data} buildSpec={buildSpec} />;
 }

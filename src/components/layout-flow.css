@@ -244,6 +244,22 @@
   height: max(300px, 37.5cqi);
 }
 
+.progress-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+}
+
+/* Half a page wide, 8:3 is too short to read; 3:2 keeps the pair level. */
+.progress-pair .progress-chart-plot {
+  height: max(300px, 66cqi);
+}
+
+@media (max-width: 900px) {
+  .progress-pair { grid-template-columns: minmax(0, 1fr); }
+  .progress-pair .progress-chart-plot { height: max(300px, 37.5cqi); }
+}
+
 .progress-data {
   overflow-x: auto;
   border-top: 1px solid var(--line);
