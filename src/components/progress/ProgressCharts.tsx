@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useMemo } from 'react';
-import type { DrillAccuracy, ProseSpeed } from '../../adapters/mock-progress';
+import type { DrillAccuracy, KeyErrors, ProseSpeed } from '../../adapters/mock-progress';
 import type { Colors } from './chart-theme';
-import { accuracyData, accuracySpec, speedData, speedSpec } from './specs';
+import { accuracyData, accuracySpec, keyErrorData, keyErrorSpec, speedData, speedSpec, tileKey } from './specs';
 import { ThemedGraph } from './ThemedGraph';
 
 export function SpeedChart({ rows, oldWpm }: { rows: ProseSpeed[]; oldWpm: number }) {
@@ -15,4 +15,19 @@ export function SpeedChart({ rows, oldWpm }: { rows: ProseSpeed[]; oldWpm: numbe
 export function AccuracyChart({ rows }: { rows: DrillAccuracy[] }) {
   const data = useMemo(() => accuracyData(rows), [rows]);
   return <ThemedGraph data={data} buildSpec={accuracySpec} />;
+}
+
+export function KeyErrorChart({ rows }: { rows: KeyErrors[] }) {
+  const data = useMemo(() => keyErrorData(rows), [rows]);
+  const keyOrder = useMemo(() => worstKeysFirst(rows), [rows]);
+  const buildSpec = useCallback((colors: Colors) => keyErrorSpec(colors, keyOrder), [keyOrder]);
+  return <ThemedGraph data={data} buildSpec={buildSpec} />;
+}
+
+function worstKeysFirst(rows: KeyErrors[]): string[] {
+  const worst = new Map<string, number>();
+  for (const row of rows) {
+    worst.set(row.key, Math.max(worst.get(row.key) ?? 0, row.errorRate));
+  }
+  return [...worst].sort((a, b) => b[1] - a[1]).map(([key]) => tileKey(key));
 }

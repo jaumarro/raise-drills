@@ -1,5 +1,5 @@
 import { config, createSpec, geom, pipe, scale, style, type Data, type Spec } from '@graphysdk/react';
-import type { DrillAccuracy, ProseSpeed } from '../../adapters/mock-progress';
+import type { DrillAccuracy, KeyErrors, ProseSpeed } from '../../adapters/mock-progress';
 import { HIDE_BADGE, siteStyles, type Colors } from './chart-theme';
 import { DRILLS } from './drills';
 import { kit } from './kit';
@@ -67,3 +67,29 @@ export function accuracySpec(colors: Colors): Spec {
   );
 }
 
+// The engine reads a lone '-' cell as missing, even in a text column; a hyphen glyph draws the same.
+export const tileKey = (key: string) => (key === '-' ? '‐' : key);
+
+export function keyErrorData(rows: KeyErrors[]): Data {
+  return {
+    columns: [{ key: 'key', label: 'Key' }, { key: 'layer', label: 'Layer' }, { key: 'errorRate', label: 'Error rate %' }],
+    rows: rows.map(({ key, layer, errorRate }) => ({ key: tileKey(key), layer, errorRate })),
+  };
+}
+
+// Keys run worst first, so the eye starts where the work is.
+export function keyErrorSpec(colors: Colors, keyOrder: string[]): Spec {
+  return pipe(
+    createSpec({ x: 'key', y: 'layer', color: 'errorRate' }),
+    geom.tile(),
+    scale.x.discrete({ domain: keyOrder }),
+    scale.y.discrete(),
+    scale.color.continuous({ range: [colors.raised, colors.peach] }),
+    config({ ...HIDE_BADGE, legend: { position: 'none' }, axes: { x: { position: 'top' } } }),
+    siteStyles(colors, [
+      style.geom.tile({ cornerRadius: 4, stroke: colors.surface, strokeWidth: 2 }),
+      style.tickLabel({ textColor: colors.ink, fontFamily: "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace", fontSize: 13 }),
+      style.dataLabel({ fontSize: 10 }),
+    ])
+  );
+}
