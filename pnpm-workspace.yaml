@@ -2,3 +2,8 @@ allowBuilds:
   '@graphysdk/viz-engine': false
 minimumReleaseAgeExclude:
   - '@types/node@22.20.3'
+  - '@graphysdk/react-renderer@1.9.0-beta.1796213817439'
+  - '@graphysdk/react@1.9.0-beta.1796213817439'
+  - '@graphysdk/telemetry@1.9.0-beta.1796213817439'
+  - '@graphysdk/viz-engine@1.9.0-beta.1796213817439'
+  - '@graphysdk/geom-dumbbell@0.1.1-beta.1796213817439'

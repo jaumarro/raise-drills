@@ -15,8 +15,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0
       '@graphysdk/react':
-        specifier: 1.9.0-beta.1792771858169
-        version: 1.9.0-beta.1792771858169(b42177c92cf5d4b78caf76b18ed3258b)
+        specifier: 1.9.0-beta.1796213817439
+        version: 1.9.0-beta.1796213817439(b42177c92cf5d4b78caf76b18ed3258b)
       '@tiptap/core':
         specifier: ^3.32.0
         version: 3.32.0(@tiptap/pm@3.32.0)
@@ -177,8 +177,8 @@ packages:
       typescript:
         optional: true
 
-  '@graphysdk/react-renderer@1.9.0-beta.1792771858169':
-    resolution: {integrity: sha512-0lWP3a86VZMz8cLnhFr0c0/E/HLn5UV9jLFv7olUhXmuAz2kM3gV/d/2XSsbKEziv1wiyh7DQBYtuvckwlnZ3Q==}
+  '@graphysdk/react-renderer@1.9.0-beta.1796213817439':
+    resolution: {integrity: sha512-3d869iy+a2/bAxE1OH372fvSjS3yHY61R0lvbtodZvtvNBhKM4aapltyc6Iik3GHerFmGuOR6pGdkjG81NHm1w==}
     peerDependencies:
       '@tiptap/core': ^3.0.0
       '@tiptap/extension-bold': ^3.0.0
@@ -228,8 +228,8 @@ packages:
       '@tiptap/react':
         optional: true
 
-  '@graphysdk/react@1.9.0-beta.1792771858169':
-    resolution: {integrity: sha512-AvK2xoldzK8ZrPdlNCvkZ2ZH1FbDbzpEHAn1rHE5DNBaO+gGstSipY9Y2PmuaO2F9jBJxMf7YndfIbHaeiIgIg==}
+  '@graphysdk/react@1.9.0-beta.1796213817439':
+    resolution: {integrity: sha512-tPEk8oqWaLBuSWr4+pGSV73JRQXN0MMz+AZfyMBA6FysYBA6FkYPqpPmT1ItH1yBp2Vflt0OOE1OyEwvjaT1UQ==}
     peerDependencies:
       '@tiptap/core': ^3.0.0
       '@tiptap/extension-bold': ^3.0.0
@@ -279,13 +279,13 @@ packages:
       '@tiptap/react':
         optional: true
 
-  '@graphysdk/telemetry@1.9.0-beta.1792771858169':
-    resolution: {integrity: sha512-oUTVETo1cRGB0nkUgTWTl2ukt1zR0RxCHzdLojlDSSqHnsb7jg+9uDfKUErclAbD0XEkeDgCzTYKiukwucC0VA==}
+  '@graphysdk/telemetry@1.9.0-beta.1796213817439':
+    resolution: {integrity: sha512-A+23LRsF5Fz6hoEyhSvu4DbgpG3tUlpqeRJP6of1Wqo5zAkAasAvI6z/LTD9dmYqkbpyHWAIUV8A8D1fFg1B4g==}
     peerDependencies:
-      '@graphysdk/viz-engine': ^1.9.0-beta.1792771858169
+      '@graphysdk/viz-engine': ^1.9.0-beta.1796213817439
 
-  '@graphysdk/viz-engine@1.9.0-beta.1792771858169':
-    resolution: {integrity: sha512-R95JibsXW41Vo9RDQkLRXtdXiPvMddXUVmBCD9SV54Q4FnL+18Nk1D9ojROHDOIPmQFwAfdddym6HtXq/17WQw==}
+  '@graphysdk/viz-engine@1.9.0-beta.1796213817439':
+    resolution: {integrity: sha512-coOUL3gBR8z35pDMU1CMufUBQbbFC4PZTieyCxCri5a9N3Bo8hzqEUkywC8vAhJmvAcP6/4XU3Xu/aJWXbmlaQ==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -858,25 +858,22 @@ packages:
     resolution: {integrity: sha512-yKEpcFuRPu/pTQL2VB8YKE2yFldrLlIsoWtJeBnAdqEhvu21OgkFT0C8njf/xYc2LSZGEr3K9JGjthHJxnVLvQ==}
     engines: {node: '>=6.0.0'}
 
-  framer-motion@12.43.0:
-    resolution: {integrity: sha512-1eaL3RvR/kAlbG7UYcpMptEyzPoENO0c6w7ZnB3/hh2vSAz/6uGAFn6fdoqTBguNstf3MsFhJHsD/0DHiclG+g==}
+  framer-motion@14.14.0:
+    resolution: {integrity: sha512-fidRX0VzkZdA9OovFiBSzJtt9/jLcJpna78Z+KCqQQZIWoIpN3tOhEXAhhAw/FObUUh+o3Y18yx1F4BP0mVJ8Q==}
     peerDependencies:
-      '@emotion/is-prop-valid': '*'
       react: ^18.0.0 || ^19.0.0
       react-dom: ^18.0.0 || ^19.0.0
+      remix: ^3.1.0
     peerDependenciesMeta:
-      '@emotion/is-prop-valid':
-        optional: true
       react:
         optional: true
       react-dom:
         optional: true
+      remix:
+        optional: true
 
   hoist-non-react-statics@3.3.2:
     resolution: {integrity: sha512-/gGivxi8JPKWNm/W0jSmzcMPpfpPLc3dY/6GxhX2hQ9iGj3aDfklV4ET7NjKpSinLpJ5vafa9iiGIEZg10SfBw==}
-
-  humanize-duration@3.35.0:
-    resolution: {integrity: sha512-+KYh+R85n1yadHHwy/QXF0JgPq5NPPBNrvigA5aAKrlKFd0bJpMx7wE3Xd6rM0kEaBQMCFrdMihkaDSgWERNvQ==}
 
   internmap@1.0.1:
     resolution: {integrity: sha512-lDB5YccMydFBtasVtxnZ3MRBHuaoE8GKsppq+EchKL2U4nK/DmEpPHNH8MZe5HkMtpSiTSOZwfN0tzYjO/lJEw==}
@@ -908,24 +905,24 @@ packages:
   modern-ahocorasick@3.3.0:
     resolution: {integrity: sha512-OEuPxzKD4fG8Zx2dUX8jDP7ArNhRdlHhjLA00k+ZmtXe49Qb6+E/M/ViDYnXOZ9A3uRbRIb1eTKPesQGKd0USA==}
 
-  motion-dom@12.43.0:
-    resolution: {integrity: sha512-azKON4d9S65PEoFUiQTMTgPheEmzf2QngdRc50AKfJp9Q9mmcBVw22c8eMq9k8kxOFHdL7+WZY7N/5F/lwiDag==}
+  motion-dom@14.14.0:
+    resolution: {integrity: sha512-IAxcKhYkuQA2W0Tlx1AvVgImfqEoF3/t3IovbPQJlYkefmGsmrXjn967lMII5VmFmLpQEab4+ZkHo/ijJ4Esig==}
 
-  motion-utils@12.39.0:
-    resolution: {integrity: sha512-8nadJAJjTtqRkmRF36FoJTrywK9nnFmnPwnSMyxaOCU7GDjN9RTMJIxx9De8ErM+vpPhMccr/6fo5WciyQLnMQ==}
+  motion-utils@14.7.0:
+    resolution: {integrity: sha512-woO0/Nb7ys75f94fjvQi/6leiHGvZUYkeHUPEZ3vxsV+9OpEVhkxp01x8MlRwX0zt31EqgXsKDAoBoJLC148Tw==}
 
-  motion@12.43.0:
-    resolution: {integrity: sha512-BQgQbSa9Hn3/mtbib0MK53y6JSANa+YKUKlaYnWzAVDH424RYQ5LVpV3pNiWH00BA2z4ojsSdMzqT7g2FQwjuQ==}
+  motion@14.14.0:
+    resolution: {integrity: sha512-a306U6sV5VKq1abtzKiinB+UQjiY88jrsvQzWORP3WPv/DFANyoYVlPbdnmJPMEbusyPXB4GyQJVANaq/pSIYQ==}
     peerDependencies:
-      '@emotion/is-prop-valid': '*'
       react: ^18.0.0 || ^19.0.0
       react-dom: ^18.0.0 || ^19.0.0
+      remix: ^3.1.0
     peerDependenciesMeta:
-      '@emotion/is-prop-valid':
-        optional: true
       react:
         optional: true
       react-dom:
+        optional: true
+      remix:
         optional: true
 
   nanoid@3.3.19:
@@ -1215,18 +1212,18 @@ snapshots:
     optionalDependencies:
       typescript: 7.0.2
 
-  '@graphysdk/react-renderer@1.9.0-beta.1792771858169(b42177c92cf5d4b78caf76b18ed3258b)':
+  '@graphysdk/react-renderer@1.9.0-beta.1796213817439(b42177c92cf5d4b78caf76b18ed3258b)':
     dependencies:
       '@base-ui/react': 1.9.0(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@floating-ui/react-dom': 2.1.9(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@graphysdk/viz-engine': 1.9.0-beta.1792771858169
+      '@graphysdk/viz-engine': 1.9.0-beta.1796213817439
       '@vanilla-extract/css': 1.21.3
       '@vanilla-extract/dynamic': 2.1.5
       clsx: 2.1.1
       color2k: 2.0.4
       d3-interpolate-path: 2.3.0
       lodash-es: 4.18.1
-      motion: 12.43.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      motion: 14.14.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       react: 19.3.0
       react-colorful: 5.8.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       react-intl: 8.1.4(@types/react@19.3.0)(react@19.3.0)(typescript@7.0.2)
@@ -1249,20 +1246,20 @@ snapshots:
       '@tiptap/react': 3.32.0(@floating-ui/dom@1.8.0)(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
     transitivePeerDependencies:
       - '@date-fns/tz'
-      - '@emotion/is-prop-valid'
       - '@types/react'
       - babel-plugin-macros
       - date-fns
       - immer
       - react-dom
+      - remix
       - typescript
       - use-sync-external-store
 
-  '@graphysdk/react@1.9.0-beta.1792771858169(b42177c92cf5d4b78caf76b18ed3258b)':
+  '@graphysdk/react@1.9.0-beta.1796213817439(b42177c92cf5d4b78caf76b18ed3258b)':
     dependencies:
-      '@graphysdk/react-renderer': 1.9.0-beta.1792771858169(b42177c92cf5d4b78caf76b18ed3258b)
-      '@graphysdk/telemetry': 1.9.0-beta.1792771858169(@graphysdk/viz-engine@1.9.0-beta.1792771858169)
-      '@graphysdk/viz-engine': 1.9.0-beta.1792771858169
+      '@graphysdk/react-renderer': 1.9.0-beta.1796213817439(b42177c92cf5d4b78caf76b18ed3258b)
+      '@graphysdk/telemetry': 1.9.0-beta.1796213817439(@graphysdk/viz-engine@1.9.0-beta.1796213817439)
+      '@graphysdk/viz-engine': 1.9.0-beta.1796213817439
       react: 19.3.0
     optionalDependencies:
       '@tiptap/core': 3.32.0(@tiptap/pm@3.32.0)
@@ -1282,20 +1279,20 @@ snapshots:
       '@tiptap/react': 3.32.0(@floating-ui/dom@1.8.0)(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))(@tiptap/pm@3.32.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
     transitivePeerDependencies:
       - '@date-fns/tz'
-      - '@emotion/is-prop-valid'
       - '@types/react'
       - babel-plugin-macros
       - date-fns
       - immer
       - react-dom
+      - remix
       - typescript
       - use-sync-external-store
 
-  '@graphysdk/telemetry@1.9.0-beta.1792771858169(@graphysdk/viz-engine@1.9.0-beta.1792771858169)':
+  '@graphysdk/telemetry@1.9.0-beta.1796213817439(@graphysdk/viz-engine@1.9.0-beta.1796213817439)':
     dependencies:
-      '@graphysdk/viz-engine': 1.9.0-beta.1792771858169
+      '@graphysdk/viz-engine': 1.9.0-beta.1796213817439
 
-  '@graphysdk/viz-engine@1.9.0-beta.1792771858169':
+  '@graphysdk/viz-engine@1.9.0-beta.1796213817439':
     dependencies:
       color2k: 2.0.4
       d3-delaunay: 6.0.4
@@ -1305,7 +1302,6 @@ snapshots:
       d3-shape: 3.2.0
       d3-time: 2.1.1
       date-fns: 3.6.0
-      humanize-duration: 3.35.0
       lodash-es: 4.18.1
 
   '@img/colour@1.1.0':
@@ -1731,10 +1727,10 @@ snapshots:
 
   fast-equals@5.4.5: {}
 
-  framer-motion@12.43.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
+  framer-motion@14.14.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
     dependencies:
-      motion-dom: 12.43.0
-      motion-utils: 12.39.0
+      motion-dom: 14.14.0
+      motion-utils: 14.7.0
       tslib: 2.8.1
     optionalDependencies:
       react: 19.3.0
@@ -1743,8 +1739,6 @@ snapshots:
   hoist-non-react-statics@3.3.2:
     dependencies:
       react-is: 16.13.1
-
-  humanize-duration@3.35.0: {}
 
   internmap@1.0.1: {}
 
@@ -1773,15 +1767,15 @@ snapshots:
 
   modern-ahocorasick@3.3.0: {}
 
-  motion-dom@12.43.0:
+  motion-dom@14.14.0:
     dependencies:
-      motion-utils: 12.39.0
+      motion-utils: 14.7.0
 
-  motion-utils@12.39.0: {}
+  motion-utils@14.7.0: {}
 
-  motion@12.43.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
+  motion@14.14.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
     dependencies:
-      framer-motion: 12.43.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      framer-motion: 14.14.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       tslib: 2.8.1
     optionalDependencies:
       react: 19.3.0

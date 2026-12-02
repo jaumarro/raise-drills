@@ -26,7 +26,7 @@ function buildSpec(scheme: ColorScheme): Spec {
     scale.x(),
     scale.y(),
     scale.color.discrete({ range: [...colors.series] }),
-    config({ legend: { position: 'top' }, content: { brandMark: { enabled: false } } }),
+    config({ legend: { position: 'top' }, content: { graphyBadge: { visible: false } } }),
     styles({
       defaults: [
         style.graph({ alpha: 0, stroke: colors.line, strokeWidth: 1, fontFamily: BODY_FONT, textColor: colors.ink, padding: { top: 4, right: 8, bottom: 4, left: 4 } }),
@@ -34,7 +34,7 @@ function buildSpec(scheme: ColorScheme): Spec {
         style.tickLine({ stroke: colors.line }),
         style.tickLabel({ textColor: colors.muted, fontFamily: MONO_FONT, fontSize: 11 }),
         style.axisLabel({ textColor: colors.muted }),
-        style.legendItem({ textColor: colors.ink }),
+        style.legend.item({ textColor: colors.ink }),
         style.geom.line({ strokeWidth: 2.5 }),
         style.tooltip({ fill: colors.surface, stroke: colors.line, strokeWidth: 1 }),
       ],
@@ -70,8 +70,8 @@ function ThemedChart({ rows, colorScheme }: { rows: WeeklyProgress[]; colorSchem
     <figure className="progress-chart">
       <figcaption>Words per minute per drill</figcaption>
       <div className="progress-chart-plot">
-        <GraphProvider data={data} spec={spec} onSpecChange={setSpec} handleRef={handleRef} colorScheme={colorScheme} telemetry={false}>
-          <EditableGraphRenderer mode="point-and-edit" />
+        <GraphProvider data={data} spec={spec} onSpecChange={setSpec} handleRef={handleRef} colorScheme={colorScheme} mode="edit" telemetry={false}>
+          <EditableGraphRenderer />
         </GraphProvider>
       </div>
     </figure>
