@@ -129,11 +129,22 @@ export function layerName(/** @type {string} */ layer) {
   return number ? `layer ${number}` : layer;
 }
 
+// One miss in two presses reads as 50%: below this many presses an error rate is noise.
+export const MIN_KEY_PRESSES = 3;
+
+/** Missed keys pressed often enough to judge, worst first. */
+export function keysToDrill(/** @type {KeyErrorRow[]} */ rows, limit = 5) {
+  return rows
+    .filter(row => row.presses >= MIN_KEY_PRESSES && row.errors > 0)
+    .sort((a, b) => b.errorRate - a.errorRate || b.presses - a.presses)
+    .slice(0, limit);
+}
+
 /** @returns {string | null} null when the keys drill has no presses to report. */
 export function keyErrorTakeaway(/** @type {KeyErrorRow[]} */ rows) {
   const pressed = rows.filter(row => row.presses > 0);
   if (!pressed.length) return null;
-  const missed = pressed.filter(row => row.errors > 0).sort((a, b) => b.errorRate - a.errorRate || b.presses - a.presses);
+  const missed = keysToDrill(rows, 3);
   const keyCount = new Set(pressed.map(row => `${row.layer}\t${row.key}`)).size;
   if (!missed.length) return `No misses lately across ${keyCount} ${keyCount === 1 ? 'key' : 'keys'}.`;
   const worst = missed[0];

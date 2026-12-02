@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { emptyHistory, logDrillResult, logKeyPress, logMastery } from '../src/core/domain/history.mjs';
 import {
-  accuracyEnds, accuracyTakeaway, comparableSpeedups, drillSpeedups, keyErrorTakeaway, layerName, masteryTakeaway, nextPeriod,
+  accuracyEnds, accuracyTakeaway, comparableSpeedups, drillSpeedups, keyErrorTakeaway, keysToDrill, layerName, masteryTakeaway, nextPeriod,
   practisedPeriods, progressState, speedTakeaway,
 } from '../src/core/domain/progress.mjs';
 
@@ -143,6 +143,17 @@ test('key errors name the worst key, or say there were no misses', () => {
   ];
   assert.equal(keyErrorTakeaway(rows), '{ on layer 2 misses most, 25% of presses lately. Then [ ]. Drill those next.');
   assert.equal(keyErrorTakeaway(rows.slice(1, 2)), '{ on layer 2 misses most, 25% of presses lately. Drill it next.');
+});
+
+test('keys pressed fewer than three times are not judged', () => {
+  const rows = [
+    { key: 'PgUp', layer: 'L2', presses: 2, errors: 1, errorRate: 50 },
+    { key: '[', layer: 'L1', presses: 4, errors: 1, errorRate: 25 },
+    { key: ']', layer: 'L1', presses: 8, errors: 2, errorRate: 25 },
+    { key: 'a', layer: 'L0', presses: 9, errors: 0, errorRate: 0 },
+  ];
+  assert.deepEqual(keysToDrill(rows).map(row => row.key), [']', '[']);
+  assert.equal(keyErrorTakeaway(rows), '] on layer 1 misses most, 25% of presses lately. Then [. Drill those next.');
 });
 
 test('layer names read as numbers when they are numbered', () => {
