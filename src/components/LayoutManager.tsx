@@ -50,7 +50,7 @@ export function LayoutManager() {
       <header className="layout-page-header">
         <div>
           <p className="eyebrow accent">MY LAYOUT</p>
-          <h1 className="page-title">{record ? 'Your Raise, mapped.' : 'Bring your Raise 2 layout.'}</h1>
+          <h1 className="page-title">{record ? 'Your layout' : 'Load your Raise 2 layout'}</h1>
           <p>
             {record
               ? 'Review the layout used by every drill, or replace it with a newer Bazecor backup.'

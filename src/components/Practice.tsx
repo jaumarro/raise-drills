@@ -55,11 +55,11 @@ export function Practice({ mode }: { mode: DrillMode }) {
 
   return (
     <section className="layout-onboarding" aria-labelledby="layout-onboarding-title">
-      <p className="eyebrow accent">ONE QUICK SETUP</p>
-      <h1 className="page-title" id="layout-onboarding-title">Practice the layout under your fingers.</h1>
+      <p className="eyebrow accent">BEFORE YOU START</p>
+      <h1 className="page-title" id="layout-onboarding-title">Load your layout, or use the stock one.</h1>
       <p className="layout-lede">
-        Import a Bazecor backup so drills can follow your actual Raise 2 layers, symbols, and thumb keys.
-        The file is read in this browser and is never uploaded.
+        Drills follow your Bazecor layout: your layers, symbols and thumb keys.
+        The file is read in this browser and never uploaded.
       </p>
 
       {notice && <div className="layout-notice layout-notice-wide" role="alert">{notice}</div>}
@@ -91,10 +91,10 @@ export function Practice({ mode }: { mode: DrillMode }) {
 
       <div className="panel demo-option">
         <div>
-          <strong>Just want to explore?</strong>
-          <p>Use Dygma’s stock Raise 2 layout for this session. It will not replace or save a personal layout.</p>
+          <strong>No file handy?</strong>
+          <p>Use Dygma’s stock layout for now. It won’t replace a layout you saved.</p>
         </div>
-        <button className="button secondary" type="button" onClick={useDemoLayout}>Try stock demo</button>
+        <button className="button secondary" type="button" onClick={useDemoLayout}>Use the stock layout</button>
       </div>
 
       <details className="export-help">

@@ -11,8 +11,8 @@ import { LayoutProvider } from '../components/LayoutProvider';
 import { AppShell } from '../components/AppShell';
 
 export const metadata: Metadata = {
-  title: { default: 'Raise Drills — Make it muscle memory', template: '%s · Raise Drills' },
-  description: 'Find your flow on Dygma Raise 2. A keyboard-first trainer built around your own Bazecor layout. Independent, educational, and saved locally.',
+  title: { default: 'Raise Drills: practice drills for the Dygma Raise 2', template: '%s · Raise Drills' },
+  description: 'Free typing drills for the Dygma Raise 2 that use your own Bazecor layout. Runs in your browser, no account needed.',
 };
 const themeScript = `(function(){try{var t=localStorage.getItem('raise.theme.v1')||'system';document.documentElement.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';}catch(e){document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';}})()`;
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
