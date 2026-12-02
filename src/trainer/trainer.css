@@ -136,4 +136,5 @@ textarea{width:100%;min-height:90px;font-family:var(--mono);font-size:var(--text
 @keyframes trainer-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 
 .trainer-preview .legend,.trainer-preview .live{display:none}
+.trainer-preview.trainer-live .live{display:flex}
 @media(max-width:600px){.trainer .tabs button{padding:6px var(--space-2)}.trainer .tools{gap:6px}.trainer .tools .button{font-size:var(--text-xs);padding:6px var(--space-2)}.trainer .board-wrap{padding:var(--space-2) 0;border:0;border-radius:0;background:none}.trainer .board.compact .key{font-size:8px}.trainer .board.compact .key.long{font-size:7px}.trainer .board.compact .key .sub,.trainer .board.compact .key .tag{font-size:6px}.trainer .session-controls{align-items:flex-start}.trainer .prompt-big{font-size:48px}}

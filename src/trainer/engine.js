@@ -13,7 +13,7 @@ const sessionLayoutPrefs=new Map();
 
 // The established hardware trainer is isolated behind a React lifecycle adapter.
 // Root-scoped events preserve native Tab navigation; disposal cancels every timer.
-export function mountTrainer(root, exportData, initialMode='keys', preview=false) {
+export function mountTrainer(root, exportData, initialMode='keys', preview=false, live=false) {
 validateExport(exportData);
 root.innerHTML=markup;
 const platform=detectPlatform(navigator);
@@ -1078,6 +1078,18 @@ listen(root,'keydown',e=>{
   if(mode==='keys'){handleKeysMode(e);} else if(mode==='prose'||mode==='code'){handleCodeMode(e);} else if(mode==='nav'){handleNavMode(e);} else {handleChordMode(e);}
   renderStats(mode);
 });
+const isTypingTarget=target=>target instanceof Element&&!!target.closest('input,textarea,select,[contenteditable=true]');
+if(preview&&live){
+  listen(window,'keydown',e=>{
+    if(e.isComposing||isTypingTarget(e.target)){return;}
+    // Space on an unfocused page scrolls the board away from the keys being typed.
+    if(e.code==='Space'&&e.target===document.body){e.preventDefault();}
+    if(e.repeat){return;}
+    element('last').textContent=`last key: ${e.code} (${e.key}) ${modString(modsFromEvent(e))}`;
+    trackDown(e);
+  });
+  listen(window,'keyup',trackUp);
+}
 
 // Only chords prompt combos the browser keeps for itself, so only chords need the keyboard lock.
 function syncCapture(){
