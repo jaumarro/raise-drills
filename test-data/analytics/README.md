@@ -11,9 +11,11 @@ Product, all users, 8 weeks from 31 Aug 2026:
 | `activation_funnel.csv` | step, users | Funnel from first visit to a 7 day streak |
 | `layout_imports_by_model.csv` | model, iso, ansi | Grouped or stacked bars per keyboard model |
 
-One user's progress over the same 8 weeks:
+One user's first 8 weeks on a Raise 2, written by hand to tell a believable story: a big drop on day one, a plateau in weeks 5 and 6, then speed back past the old keyboard. Each file holds a metric the trainer measures (see `renderStats` in `src/trainer/engine.js`).
 
 | File | Columns | Good as |
 |---|---|---|
-| `my_weekly_progress.csv` | week, drill, wpm, accuracy_pct | Lines of speed per drill; accuracy as a second chart or a combo |
+| `my_prose_speed.csv` | week_start, wpm | Line of prose speed against the old keyboard's 68 WPM |
+| `my_drill_accuracy.csv` | week_start, drill, accuracy_pct | Dumbbell of week 1 vs week 8 per drill (keys, prose, code, navigate, chords) |
+| `my_mastery.csv` | week_start, new, learning, mastered | Stacked bars of the 94 drillable keys by Leitner state (mastered is box 3 or higher) |
 | `my_key_errors.csv` | key, layer, presses, errors, error_rate_pct | Heatmap of key by layer, or a ranked bar of the worst keys |
