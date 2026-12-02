@@ -945,7 +945,7 @@ function nextChord(){
 }
 function renderChord(){
   const {item,step}=current;
-  const steps=item.steps.map((s,i)=>`<span class="step ${i<step?'done':''}">${i>0?'<span class="then">then</span>':''}<span class="kbd">${s.text}</span></span>`).join('');
+  const steps=item.steps.map((s,i)=>`<span class="step ${i<step?'done':''}">${i>0?'<span class="then">then</span>':''}<span class="keycap">${s.text}</span></span>`).join('');
   stage.innerHTML=`<div class="eyebrow"><span>${item.group}</span></div><div class="desc">${item.desc}</div><div class="prompt-chord">${steps}</div>`;
   const s=item.steps[step]; const route=routeFor(keyItems,s.info,s.mods);
   showBoard(route,s.mods);
