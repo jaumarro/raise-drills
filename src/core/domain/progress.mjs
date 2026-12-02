@@ -27,12 +27,12 @@ export function practisedPeriods(/** @type {History} */ history, /** @type {Reso
 }
 
 /**
- * One point cannot make a trend, so a single period of practice gets its own state.
+ * One point cannot make a trend, so a single period of practice gets its own state. History outlives the layout
+ * (the stock demo is never saved), so only an empty history asks for one.
  * @returns {ProgressState}
  */
 export function progressState(/** @type {{ hasLayout: boolean, periods: number }} */ { hasLayout, periods }) {
-  if (!hasLayout) return 'no-layout';
-  if (periods === 0) return 'empty';
+  if (periods === 0) return hasLayout ? 'empty' : 'no-layout';
   if (periods === 1) return 'first-period';
   return 'trend';
 }
