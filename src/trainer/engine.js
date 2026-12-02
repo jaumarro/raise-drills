@@ -6,6 +6,7 @@ import { HISTORY_KEY, emptyHistory, sanitizeHistory, logDrillResult, logKeyPress
 import { PROSE_LINES } from '../prose.js';
 import { detectPlatform, chordsFor, chordLabel, editingKeys, heldModifiers, reservedKeyCodes } from './platform.mjs';
 import { snippetFileName, syntaxClasses } from './syntax.mjs';
+import { guidedSteps } from './guided.mjs';
 
 const PROSE_ITEMS=PROSE_LINES.map((text,i)=>({id:'prose:'+i,text}));
 
@@ -868,20 +869,41 @@ function nextKey(){
   if(!keyItems.length){stage.innerHTML='<div class="desc">No drillable keys in this layout.</div>';return;}
   const available=keyItems.filter(it=>!it.info.codes.some(code=>RESERVED_CODES.includes(code)));
   if(!available.length){stage.innerHTML='<div class="desc">This layout only exposes reserved navigation keys. Choose another mode.</div>';return;}
-  const item=weighted('keys',available,it=>pickRoute(it).access.length?2:1);
-  const route=pickRoute(item);
-  current={kind:'keys',item,route,misses:0};
+  const guide=guideFor(available);
+  const step=guide[guideIndex];
+  const item=step?.item??weighted('keys',available,it=>pickRoute(it).access.length?2:1);
+  const route=step?.route??pickRoute(item);
+  current={kind:'keys',item,route,misses:0,guided:Boolean(step)};
   const access=[...new Set(route.access.map(a=>{const lab=keyLabel(layout,layout.layers[layout.defaultLayer].keys[a.pos]);return `${a.how} <b>${escapeHtml(lab.main)}</b>`;}))].join(' or ');
-  const layerBadge=route.access.length&&hintsOn()?`<span class="badge layer">${escapeHtml(layout.layers[route.layer].name)}</span><span>${access}</span>`:'';
-  stage.innerHTML=`<div class="eyebrow"><span>press</span>${layerBadge}</div><div class="prompt-big">${escapeHtml(modString(item.mods)+glyphFor(item.info))}</div><div class="hint">${item.routes.length>1?item.routes.length+' places on the board':''}</div>`;
+  const layerBadge=route.access.length&&(hintsOn()||step)?`<span class="badge layer">${escapeHtml(layout.layers[route.layer].name)}</span><span>${access}</span>`:'';
+  const stepLabel=step?`<span>step ${guideIndex+1} of ${guide.length}</span>`:'<span>press</span>';
+  const places=item.routes.length>1?item.routes.length+' places on the board':'';
+  const hint=step?GUIDE_HINTS[step.kind](access):places;
+  stage.innerHTML=`<div class="eyebrow">${stepLabel}${layerBadge}</div><div class="prompt-big">${escapeHtml(modString(item.mods)+glyphFor(item.info))}</div><div class="hint">${hint}</div>`;
   showBoard(route,item.mods);
+  if(step&&!hintsOn()){currentMarks=marksForRoute(layout,route,item.mods);paint();}
+}
+const GUIDE_HINTS={
+  letter:()=>'Start with a plain key. It is lit on the board below.',
+  thumb:()=>'Now a thumb key. Your thumbs do a lot of work on the Raise.',
+  layer:access=>`This one is on another layer: ${access}, then press the lit key.`,
+};
+let guideIndex=0, guide=null;
+function resetGuide(){guideIndex=0;guide=null;}
+function guideFor(available){
+  if(guide===null){
+    const fresh=!Object.values(stats.keys??{}).some(s=>s.seen);
+    const thumbs=new Set(isRaise(layout)?[...thumbPositions('left'),...thumbPositions('right')]:[]);
+    guide=fresh?guidedSteps(available,{plain:it=>!modString(it.mods),isThumb:pos=>thumbs.has(pos),glyph:it=>glyphFor(it.info)}):[];
+  }
+  return guide;
 }
 function handleKeysMode(e){
   if(isModifierCode(e.code)||e.repeat){return;}
   e.preventDefault();
   const ms=performance.now()-startedAt;
   const {item,route}=current;
-  if(eventMatches(e,item.info,item.mods)){ record('keys',item.id,true,ms); logKeysPress(item,route,true); logResult('keys',ms,current.misses); session.done++; session.lats.push(ms); flash('ok'); advance(180); }
+  if(eventMatches(e,item.info,item.mods)){ if(current.guided){guideIndex++;} record('keys',item.id,true,ms); logKeysPress(item,route,true); logResult('keys',ms,current.misses); session.done++; session.lats.push(ms); flash('ok'); advance(180); }
   else { record('keys',item.id,false,ms); logKeysPress(item,route,false); current.misses++; session.errors++; flash('bad'); }
 }
 
@@ -1108,7 +1130,7 @@ element('tabs').addEventListener('click',e=>{
   mode=b.dataset.mode; Object.assign(session,{done:0,errors:0,lats:[],keys:0,optimal:0}); syncCapture(); renderLangs(); next(); focusPractice();
 });
 element('hints').addEventListener('change',()=>{refresh();focusPractice();});
-element('reset').addEventListener('click',()=>{stats={};saveStats();history=emptyHistory();saveHistory();Object.assign(session,{done:0,errors:0,lats:[],keys:0,optimal:0});next();focusPractice();});
+element('reset').addEventListener('click',()=>{stats={};saveStats();history=emptyHistory();saveHistory();Object.assign(session,{done:0,errors:0,lats:[],keys:0,optimal:0});resetGuide();next();focusPractice();});
 element('capture').addEventListener('click',async()=>{
   if(ownsCapture){releaseCapture();focusPractice();return;}
   try{
@@ -1128,7 +1150,7 @@ element('resume').addEventListener('click',focusPractice);
 
 function applyLayout(json,source){
   const parsed=parseLayout(json);
-  layout=parsed; keyItems=buildKeyItems(parsed);
+  layout=parsed; keyItems=buildKeyItems(parsed); resetGuide();
   element('variant').querySelector('option[value="auto"]').textContent=`Auto (${parsed.variant.toUpperCase()})`;
   const ll=element('layerlist'); ll.innerHTML='';
   parsed.layers.forEach((l,i)=>{ if(!l.used){return;} const b=document.createElement('button'); b.dataset.layer=i; b.textContent=l.name; ll.appendChild(b); });
