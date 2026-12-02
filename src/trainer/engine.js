@@ -1003,14 +1003,20 @@ listen(root,'keydown',e=>{
   renderStats(mode);
 });
 
+// Only chords prompt combos the browser keeps for itself, so only chords need the keyboard lock.
+function syncCapture(){
+  const chords=mode==='chords';
+  element('capture').hidden=!chords;
+  if(!chords&&ownsCapture){releaseCapture();}
+}
 function setMode(m){
   mode=m; root.querySelectorAll('[data-trainer-id="tabs"] button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===m)));
-  Object.assign(session,{done:0,errors:0,lats:[],keys:0,optimal:0}); renderLangs(); next(); focusPractice();
+  Object.assign(session,{done:0,errors:0,lats:[],keys:0,optimal:0}); syncCapture(); renderLangs(); next(); focusPractice();
 }
 element('tabs').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b){return;}
   root.querySelectorAll('[data-trainer-id="tabs"] button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-  mode=b.dataset.mode; Object.assign(session,{done:0,errors:0,lats:[],keys:0,optimal:0}); renderLangs(); next(); focusPractice();
+  mode=b.dataset.mode; Object.assign(session,{done:0,errors:0,lats:[],keys:0,optimal:0}); syncCapture(); renderLangs(); next(); focusPractice();
 });
 element('hints').addEventListener('change',()=>{refresh();focusPractice();});
 element('reset').addEventListener('click',()=>{stats={};saveStats();history=emptyHistory();saveHistory();Object.assign(session,{done:0,errors:0,lats:[],keys:0,optimal:0});next();focusPractice();});
@@ -1022,8 +1028,8 @@ element('capture').addEventListener('click',async()=>{
     if(abort.signal.aborted){releaseCapture();return;}
     if(navigator.keyboard?.lock){await navigator.keyboard.lock();}
     if(abort.signal.aborted){navigator.keyboard?.unlock?.();releaseCapture();return;}
-    element('last').textContent=navigator.keyboard?.lock?'Capture enabled · Esc exits':'Fullscreen enabled; keyboard lock is unavailable in this browser';
-  } catch(err){releaseCapture();if(!abort.signal.aborted){element('last').textContent='Capture unavailable: '+err.message;}}
+    element('last').textContent=navigator.keyboard?.lock?'Browser shortcuts unlocked · hold Esc to exit':'Fullscreen only: this browser cannot unlock its shortcuts';
+  } catch(err){releaseCapture();if(!abort.signal.aborted){element('last').textContent='Could not unlock browser shortcuts: '+err.message;}}
   if(!abort.signal.aborted){focusPractice();}
 });
 listen(document,'fullscreenchange',()=>{if(ownsCapture&&document.fullscreenElement!==root){navigator.keyboard?.unlock?.();ownsCapture=false;}});
@@ -1034,13 +1040,13 @@ element('resume').addEventListener('click',focusPractice);
 function applyLayout(json,source){
   const parsed=parseLayout(json);
   layout=parsed; keyItems=buildKeyItems(parsed);
+  element('variant').querySelector('option[value="auto"]').textContent=`Auto (${parsed.variant.toUpperCase()})`;
   element('layoutName').textContent=`${parsed.product||parsed.name} · ${parsed.layers.filter(l=>l.used).length} layers · ${keyItems.length} drillable keys`;
   const ll=element('layerlist'); ll.innerHTML='';
   parsed.layers.forEach((l,i)=>{ if(!l.used){return;} const b=document.createElement('button'); b.dataset.layer=i; b.textContent=l.name; ll.appendChild(b); });
   showLayer=parsed.defaultLayer;
 
   if(preview){currentMarks=new Map();routeLayer=parsed.defaultLayer;paint();}else{next();}
-  element('variant').querySelector('option[value="auto"]').textContent=`Auto (${parsed.variant.toUpperCase()})`;
 }
 
 applyLayout(exportData, '');
