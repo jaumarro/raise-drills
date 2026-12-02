@@ -1,5 +1,5 @@
 import { config, createSpec, geom, pipe, scale, style, type Data, type Spec } from '@graphysdk/react';
-import type { DrillAccuracy, KeyErrors, ProseSpeed } from '../../adapters/mock-progress';
+import type { DrillAccuracy, KeyErrors, Mastery, ProseSpeed } from '../../adapters/mock-progress';
 import { HIDE_BADGE, siteStyles, type Colors } from './chart-theme';
 import { DRILLS } from './drills';
 import { kit } from './kit';
@@ -91,5 +91,30 @@ export function keyErrorSpec(colors: Colors, keyOrder: string[]): Spec {
       style.tickLabel({ textColor: colors.ink, fontFamily: "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace", fontSize: 13 }),
       style.dataLabel({ fontSize: 10 }),
     ])
+  );
+}
+
+export const MASTERY_STATES = [
+  { id: 'mastered', label: 'Mastered', color: 'accent' },
+  { id: 'learning', label: 'Learning', color: 'muted' },
+  { id: 'new', label: 'New', color: 'line' },
+] as const;
+
+export function masteryData(rows: Mastery[]): Data {
+  return {
+    columns: [{ key: 'weekStart', label: 'Week of' }, { key: 'state', label: 'State' }, { key: 'items', label: 'Keys' }],
+    rows: rows.flatMap(row => MASTERY_STATES.map(state => ({ weekStart: row.weekStart, state: state.label, items: row[state.id] }))),
+  };
+}
+
+export function masterySpec(colors: Colors): Spec {
+  return pipe(
+    createSpec({ x: 'weekStart', y: 'items', color: 'state' }),
+    geom.bar({ position: 'stack' }),
+    scale.x(),
+    scale.y.continuous(),
+    scale.color.discrete({ domain: MASTERY_STATES.map(state => state.label), range: MASTERY_STATES.map(state => colors[state.color]) }),
+    config({ ...HIDE_BADGE, legend: { position: 'bottom', align: 'center', display: 'pill' } }),
+    siteStyles(colors, [style.geom.bar({ cornerRadius: 3 })])
   );
 }

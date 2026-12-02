@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useMemo } from 'react';
-import type { DrillAccuracy, KeyErrors, ProseSpeed } from '../../adapters/mock-progress';
+import type { DrillAccuracy, KeyErrors, Mastery, ProseSpeed } from '../../adapters/mock-progress';
 import type { Colors } from './chart-theme';
-import { accuracyData, accuracySpec, keyErrorData, keyErrorSpec, speedData, speedSpec, tileKey } from './specs';
+import { accuracyData, accuracySpec, keyErrorData, keyErrorSpec, masteryData, masterySpec, speedData, speedSpec, tileKey } from './specs';
 import { ThemedGraph } from './ThemedGraph';
 
 export function SpeedChart({ rows, oldWpm }: { rows: ProseSpeed[]; oldWpm: number }) {
@@ -22,6 +22,11 @@ export function KeyErrorChart({ rows }: { rows: KeyErrors[] }) {
   const keyOrder = useMemo(() => worstKeysFirst(rows), [rows]);
   const buildSpec = useCallback((colors: Colors) => keyErrorSpec(colors, keyOrder), [keyOrder]);
   return <ThemedGraph data={data} buildSpec={buildSpec} />;
+}
+
+export function MasteryChart({ rows }: { rows: Mastery[] }) {
+  const data = useMemo(() => masteryData(rows), [rows]);
+  return <ThemedGraph data={data} buildSpec={masterySpec} />;
 }
 
 function worstKeysFirst(rows: KeyErrors[]): string[] {
