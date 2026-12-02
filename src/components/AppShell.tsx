@@ -16,6 +16,17 @@ const shortcuts = [
   ["P", "My progress", "/progress"],
 ] as const;
 
+const HALF = 'M6 19h21a2 2 0 0 1 2 2v23a2 2 0 0 1-2 2H17a2 2 0 0 1-2-2v-6H6a2 2 0 0 1-2-2V21a2 2 0 0 1 2-2z';
+
+function BrandMark() {
+  return (
+    <svg className="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+      <path d={HALF} transform="rotate(6 17 32)" />
+      <path d={HALF} transform="translate(64 0) scale(-1 1) rotate(6 17 32)" />
+    </svg>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -46,7 +57,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="site-shell">
       <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="site-header">
-        <Link className="brand" href="/">Raise Drills</Link>
+        <Link className="brand" href="/"><BrandMark />Raise Drills</Link>
         <nav className="primary-nav" aria-label="Main navigation">
           <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>Home</Link>
           <Link href="/#drills" aria-current={isPractice ? "page" : undefined}>Practice</Link>
