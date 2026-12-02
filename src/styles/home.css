@@ -4,16 +4,6 @@
   overflow: hidden;
 }
 
-.hero-orbit {
-  position: absolute;
-  width: 600px;
-  height: 600px;
-  right: -180px;
-  top: 15px;
-  background: radial-gradient(circle,var(--hero-glow),transparent 65%);
-  pointer-events: none;
-}
-
 .hero-copy {
   position: relative;
   z-index: 1;

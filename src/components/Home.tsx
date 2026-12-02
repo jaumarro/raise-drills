@@ -19,7 +19,6 @@ export function Home() {
   return (
     <div className="home-page">
       <section className="hero page-container" aria-labelledby="hero-title">
-        <div className="hero-orbit" aria-hidden="true" />
         <div className="hero-copy">
           <span className="eyebrow accent hero-eyebrow">FOR NEW DYGMA RAISE 2 OWNERS</span>
           <div className="hero-headline-row"><h1 id="hero-title">New Raise 2?<br /><span>Feeling slow on it is normal.</span></h1></div>
