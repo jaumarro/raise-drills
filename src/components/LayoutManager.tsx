@@ -4,6 +4,7 @@ import { useMemo, useRef, useState, type DragEvent } from 'react';
 import { describeExport } from '../core/domain/layout.mjs';
 import { Trainer } from './Trainer';
 import { useLayout } from './LayoutProvider';
+import stockLayout from '../../layouts/raise2-stock.json';
 import './layout-flow.css';
 
 function formatSavedAt(value: string | null): string {
@@ -26,7 +27,11 @@ export function LayoutManager() {
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [confirming, setConfirming] = useState<'delete' | 'progress' | null>(null);
-  const details = useMemo(() => record ? describeExport(record.data) : null, [record]);
+  const usingStock = !record || record.demo === true;
+  const boardData = record?.data ?? stockLayout;
+  const details = useMemo(() => describeExport(boardData), [boardData]);
+  const layerCount = `${details.layers.length} layers in export`;
+  const previewNote = usingStock ? 'Stock layout · type to light its keys' : layerCount;
 
   const accept = async (file?: File) => {
     if (!file) return;
@@ -49,14 +54,17 @@ export function LayoutManager() {
     <main className="layout-page">
       <header className="layout-page-header">
         <div>
-          <h1 className="page-title">{record ? 'Your layout' : 'Load your Raise 2 layout'}</h1>
+          <h1 className="page-title">{usingStock ? 'Stock Raise 2 layout' : 'Your layout'}</h1>
           <p>
-            {record
-              ? 'Review the layout used by every drill, or replace it with a newer Bazecor backup.'
-              : 'Import a Bazecor JSON backup to make every practice session match your keyboard.'}
+            {usingStock
+              ? 'This is the layout Dygma ships on every Raise 2. Load your Bazecor backup so every drill matches your own keys.'
+              : 'Review the layout used by every drill, or replace it with a newer Bazecor backup.'}
           </p>
         </div>
-        {record && <a className="button primary" href="/practice/keys">Start practicing</a>}
+        <div className="layout-page-actions">
+          {usingStock && <a className="button primary" href="#layout-import-title">Load your layout</a>}
+          {record && <a className={usingStock ? 'button secondary' : 'button primary'} href="/practice/keys">Start practicing</a>}
+        </div>
       </header>
 
       {notice && (
@@ -66,8 +74,7 @@ export function LayoutManager() {
         </div>
       )}
 
-      {record && details && (
-        <>
+      {record && (
           <section className="panel layout-summary" aria-labelledby="layout-summary-title">
             <div className="layout-summary-title">
               <div>
@@ -85,20 +92,19 @@ export function LayoutManager() {
               </div>
             </dl>
           </section>
-
-          <section className="panel layout-preview" aria-labelledby="layout-preview-title">
-            <div className="section-heading">
-              <h2 id="layout-preview-title">Layer map</h2>
-              <span>{details.layers.length} layers in export</span>
-            </div>
-            <Trainer data={record.data} mode="keys" preview live />
-          </section>
-        </>
       )}
+
+      <section className="panel layout-preview" aria-labelledby="layout-preview-title">
+        <div className="section-heading">
+          <h2 id="layout-preview-title">Layer map</h2>
+          <span>{previewNote}</span>
+        </div>
+        <Trainer data={boardData} mode="keys" preview live />
+      </section>
 
       <section className="panel layout-import-panel" aria-labelledby="layout-import-title">
         <div className="section-heading">
-          <h2 id="layout-import-title">{record ? 'Use a newer Bazecor backup' : 'Choose your Bazecor backup'}</h2>
+          <h2 id="layout-import-title">{usingStock ? 'Load your own Bazecor backup' : 'Use a newer Bazecor backup'}</h2>
           <span>Kept in this browser</span>
         </div>
         <div
@@ -124,12 +130,12 @@ export function LayoutManager() {
             onChange={event => void accept(event.currentTarget.files?.[0])}
           />
           <button className="button secondary" type="button" disabled={busy} onClick={() => fileRef.current?.click()}>
-            {busy ? 'Reading…' : record ? 'Choose replacement' : 'Choose JSON file'}
+            {busy ? 'Reading…' : usingStock ? 'Choose JSON file' : 'Choose replacement'}
           </button>
         </div>
         {!record && (
           <button className="text-link layout-demo-link" type="button" onClick={useDemoLayout}>
-            Explore with the stock demo for this session
+            Or practice with the stock layout for this session
           </button>
         )}
         <details className="export-help">
