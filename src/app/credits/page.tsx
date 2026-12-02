@@ -1,5 +1,5 @@
 import { PolicyPage } from '../../components/PolicyPage';
-export const metadata = { title: 'Credits & licenses' };
+export const metadata = { title: 'Credits & licenses', description: 'The people, projects, fonts and Bazecor reference data behind Raise Drills, and their licenses.', alternates: { canonical: '/credits' } };
 export default function Page() { return <PolicyPage title="Credits and licenses" intro="A few of the people, projects, and reference materials behind Raise Drills.">
   <h2>Why this exists</h2>
   <p>I had wrist pain and carpal tunnel symptoms. I switched to a Dygma Raise 2, and since then the pain has gone. That’s my experience, not a medical claim: if your wrists hurt, see a professional.</p>

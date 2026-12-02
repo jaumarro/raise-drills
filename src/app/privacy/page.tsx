@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { PolicyPage } from '../../components/PolicyPage';
-export const metadata = { title: 'Privacy & local storage' };
+export const metadata = { title: 'Privacy & local storage', description: 'Raise Drills keeps your Bazecor export and practice progress in your browser. Nothing is uploaded.', alternates: { canonical: '/privacy' } };
 export default function Page() { return <PolicyPage title="Privacy and storage" intro="Raise Drills processes your Bazecor export in your browser. You do not need an account.">
   <h2>What this app stores</h2><p>Your imported export can include keyboard settings, layer names, keymaps, macros, superkeys, and device metadata. When you choose to save a layout, the app keeps that export in this browser’s local storage. It also stores practice progress, a daily summary of your practice (counts and times per drill and per key, never the text you typed), learned key legends, theme, and shortcut preferences.</p>
   <p>Local storage persists across visits on this browser and origin. It does not sync across devices. Other people with access to the same browser profile may be able to access it.</p>
