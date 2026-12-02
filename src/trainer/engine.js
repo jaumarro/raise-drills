@@ -4,7 +4,7 @@ import { sanitizePrefs, sanitizeStats, layoutSignature } from './persistence.mjs
 import { validateExport } from '../core/domain/layout.mjs';
 import { HISTORY_KEY, emptyHistory, sanitizeHistory, logDrillResult, logKeyPress, logMastery } from '../core/domain/history.mjs';
 import { PROSE_LINES } from '../prose.js';
-import { detectPlatform, chordsFor, chordLabel, editingKeys, heldModifiers } from './platform.mjs';
+import { detectPlatform, chordsFor, chordLabel, editingKeys, heldModifiers, reservedKeyCodes } from './platform.mjs';
 import { snippetFileName, syntaxClasses } from './syntax.mjs';
 
 const PROSE_ITEMS=PROSE_LINES.map((text,i)=>({id:'prose:'+i,text}));
@@ -862,7 +862,7 @@ function next(){
 
 /* keys */
 // The browser keeps these: Tab and Escape leave practice, F6 moves focus to the address bar or another window.
-const RESERVED_CODES=['Tab','Escape','F6'];
+const RESERVED_CODES=reservedKeyCodes(platform);
 function nextKey(){
   if(!keyItems.length){stage.innerHTML='<div class="desc">No drillable keys in this layout.</div>';return;}
   const available=keyItems.filter(it=>!it.info.codes.some(code=>RESERVED_CODES.includes(code)));

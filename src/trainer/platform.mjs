@@ -22,6 +22,11 @@ const RESERVED = {
   linux: [...PC_RESERVED, '⌃⌥L', '⌃⌥T', '⌃⌥↑', '⌃⌥↓', '⌃⌥←', '⌃⌥→'],
 };
 
+// Single keys the keys drill never asks for. Tab, Escape and F6 move browser focus; F11 is Show Desktop on macOS.
+export function reservedKeyCodes(platform) {
+  return platform === 'mac' ? ['Tab', 'Escape', 'F6', 'F11'] : ['Tab', 'Escape', 'F6'];
+}
+
 export function isReserved(platform, step) {
   return RESERVED[platform].some(chord => canonical(chord) === canonical(step));
 }

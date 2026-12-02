@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { chordsFor, chordLabel, detectPlatform, heldModifiers, isReserved } from '../src/trainer/platform.mjs';
+import { chordsFor, chordLabel, detectPlatform, heldModifiers, isReserved, reservedKeyCodes } from '../src/trainer/platform.mjs';
 
 const PLATFORMS = ['mac', 'windows', 'linux'];
 
@@ -33,6 +33,12 @@ test('Windows and Linux never ask for the Command key and drop Ctrl+W', () => {
     assert.equal(steps.includes('⌃W'), false, platform);
   }
   assert.ok(chordsFor('mac').some(([, desc]) => desc === 'Delete word back'));
+});
+
+test('the keys drill skips F11 on macOS, where it shows the desktop', () => {
+  assert.ok(reservedKeyCodes('mac').includes('F11'));
+  assert.equal(reservedKeyCodes('windows').includes('F11'), false);
+  assert.ok(reservedKeyCodes('linux').includes('Tab'));
 });
 
 test('macOS leaves out Command+L, which the browser keeps for its address bar', () => {
