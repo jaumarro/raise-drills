@@ -9,18 +9,18 @@ Raise Drills is an independent project. It is not affiliated with, endorsed by, 
 Requires Node.js 20.9 or newer (Node 24 LTS recommended).
 
 ```bash
-npm ci
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 Open http://127.0.0.1:3000. Choose a drill to import your own export or explicitly try the stock demo. The demo is session-only. The app never flashes firmware or writes to the keyboard.
 
 ```bash
-npm run typecheck
-npm test
-npm run test:e2e
-npm run build
-npm start
+pnpm typecheck
+pnpm test
+pnpm test:e2e
+pnpm build
+pnpm start
 ```
 
 Browser tests use locally installed Google Chrome. To use Playwright's bundled Chromium instead, install it with `npx playwright install chromium` and remove `channel: 'chrome'` from `playwright.config.ts`.
@@ -48,7 +48,7 @@ The SPA experience uses Next.js client navigation; pages also have directly addr
 
 Vercel Hobby is for personal/non-commercial use. Check the current [plan terms](https://vercel.com/legal/terms) before monetizing the project. This implementation does not deploy automatically.
 
-For other Node providers, use `npm ci`, `npm run build`, then `npm start -- --hostname 0.0.0.0` with the provider's port configuration. `next.config.ts` also enables standalone output. A standalone deployment must include `public/` and `.next/static/` alongside `.next/standalone/server.js`, as described in the [Next.js standalone documentation](https://nextjs.org/docs/app/api-reference/config/next-config-js/output).
+For other Node providers, use `pnpm install --frozen-lockfile`, `pnpm build`, then `pnpm start --hostname 0.0.0.0` with the provider's port configuration. `next.config.ts` also enables standalone output. A standalone deployment must include `public/` and `.next/static/` alongside `.next/standalone/server.js`, as described in the [Next.js standalone documentation](https://nextjs.org/docs/app/api-reference/config/next-config-js/output).
 
 ## Storage and privacy
 

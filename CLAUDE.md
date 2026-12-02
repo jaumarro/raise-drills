@@ -5,12 +5,13 @@ Raise Drills: a Next.js app that trains typing, navigation and shortcuts against
 ## Commands
 
 ```bash
-npm run dev          # http://127.0.0.1:3000
-npm run typecheck
-npm test             # node --test tests/*.test.mjs
-npm run test:e2e     # Playwright, uses local Chrome
-npm run build
-npm run build:legacy # original single-file trainer -> dist/index.html
+pnpm install         # pnpm only, no package-lock.json
+pnpm dev             # http://127.0.0.1:3000
+pnpm typecheck
+pnpm test            # node --test tests/*.test.mjs
+pnpm test:e2e        # Playwright, uses local Chrome
+pnpm build
+pnpm build:legacy    # original single-file trainer -> dist/index.html
 ```
 
 ## Layout of the repo
