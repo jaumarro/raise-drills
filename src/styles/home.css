@@ -52,19 +52,9 @@
   padding: 19px 25px 17px;
   border: 1px solid color-mix(in srgb,var(--hold) 21%,var(--line));
   border-radius: var(--radius-lg);
-  background: radial-gradient(ellipse at 55% 115%,color-mix(in srgb,var(--hold) 10%,transparent),transparent 60%),var(--studio);
+  background: radial-gradient(ellipse at 55% 115%,color-mix(in srgb,var(--hold) 10%,transparent),transparent 60%),var(--surface);
   box-shadow: var(--shadow);
   overflow: hidden;
-}
-
-.keyboard-studio:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: linear-gradient(color-mix(in srgb,var(--ink) 2%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--ink) 2%,transparent) 1px,transparent 1px);
-  background-size: 28px 28px;
-  mask-image: linear-gradient(transparent,#000 40%);
 }
 
 .studio-topline,
@@ -118,60 +108,8 @@
   padding: 18px 0 0;
 }
 
-.hero-keyboard .trainer {
-  font-size: 12px;
-}
-
-.hero-keyboard .trainer .app {
-  gap: 10px;
-}
-
 .hero-keyboard .trainer header {
   display: none;
-}
-
-.hero-keyboard .trainer .board-meta {
-  justify-content: center;
-  order: 2;
-}
-
-.hero-keyboard .trainer .board-meta .legend,
-.hero-keyboard .trainer .board-meta .live {
-  display: none;
-}
-
-.hero-keyboard .trainer .board-wrap {
-  padding: 12px 0 20px;
-  overflow: hidden;
-}
-
-.hero-keyboard .trainer .layerlist {
-  justify-content: center;
-  margin: 2px 0 17px;
-  gap: 5px;
-}
-
-.hero-keyboard .trainer .layerlist button {
-  font-size: var(--text-2xs);
-  padding: 2px var(--space-3);
-}
-
-.hero-keyboard .trainer .key {
-  box-shadow: var(--shadow-key);
-}
-
-.hero-keyboard .trainer .key:nth-child(11n) {
-  border-color: color-mix(in srgb,var(--accent) 45%,var(--line));
-  color: var(--accent);
-  animation: key-glow 5s ease-in-out infinite alternate;
-}
-
-.hero-keyboard .trainer .key:nth-child(7n) {
-  animation-delay: -3s;
-}
-
-.hero-keyboard .trainer .key .tag {
-  color: var(--hold);
 }
 
 .studio-bottomline {
@@ -522,15 +460,6 @@
   }
 }
 
-@keyframes key-glow {
-  from {
-    box-shadow: var(--shadow-key);
-  }
-  to {
-    box-shadow: 0 0 17px color-mix(in srgb,var(--accent) 18%,transparent);
-  }
-}
-
 @media (min-width:1450px) {
   .hero {
     padding-top: 74px;
@@ -590,10 +519,6 @@
 
   .setup-section {
     gap: 45px;
-  }
-
-  .hero-keyboard .trainer .board-wrap {
-    padding-bottom: 14px;
   }
 }
 
@@ -697,7 +622,7 @@
 
   .keyboard-studio {
     margin-top: 25px;
-    padding: 15px 10px 12px;
+    padding: 15px 8px 12px;
   }
 
   .studio-title {
@@ -718,20 +643,6 @@
 
   .hero-keyboard {
     padding-top: 12px;
-  }
-
-  .hero-keyboard .trainer .layerlist {
-    gap: var(--space-1);
-    margin-bottom: 11px;
-  }
-
-  .hero-keyboard .trainer .board-wrap {
-    padding-top: 7px;
-    padding-bottom: 10px;
-  }
-
-  .hero-keyboard .trainer .key {
-    box-shadow: none !important;
   }
 
   .studio-bottomline {
