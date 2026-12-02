@@ -21,8 +21,8 @@ const HALF = 'M6 19h21a2 2 0 0 1 2 2v23a2 2 0 0 1-2 2H17a2 2 0 0 1-2-2v-6H6a2 2 
 function BrandMark() {
   return (
     <svg className="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
-      <path d={HALF} transform="rotate(-6 17 32)" />
-      <path d={HALF} transform="translate(64 0) scale(-1 1) rotate(-6 17 32)" />
+      <path d={HALF} transform="translate(33 0) scale(-1 1) rotate(-6 17 32)" />
+      <path d={HALF} transform="translate(31 0) rotate(-6 17 32)" />
     </svg>
   );
 }
