@@ -253,7 +253,9 @@ function renderBoard(layout,L,marks){
   const rightSide=new Set(layout.matrix.right.flat());
   const model=bazecorModel(layout);
   const widthUnits=isRaise(layout)?15+RAISE_SPLIT:(model?bazecorExtent(model).w/BAZECOR_UNIT:15);
-  const unit=Math.max(22,Math.min(UNIT,Math.floor((board.parentElement.clientWidth-8)/widthUnits)));
+  const deck=getComputedStyle(board.parentElement);
+  const room=board.parentElement.clientWidth-parseFloat(deck.paddingLeft)-parseFloat(deck.paddingRight);
+  const unit=Math.max(20,Math.min(UNIT,Math.floor(room/widthUnits)));
   const place=(el,[x,y,w=1,h=1,shape],side)=>{
     const gap=side==='right'?RAISE_SPLIT:0;
     el.classList.add('geo'); if(shape){el.classList.add(shape);}
