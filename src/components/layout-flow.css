@@ -227,7 +227,8 @@
 }
 
 .progress-chart-plot {
-  height: 360px;
+  aspect-ratio: 8 / 3;
+  min-height: 280px;
 }
 
 .progress-table {
