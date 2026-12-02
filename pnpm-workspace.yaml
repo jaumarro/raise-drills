@@ -1,2 +1,4 @@
+allowBuilds:
+  '@graphysdk/viz-engine': false
 minimumReleaseAgeExclude:
   - '@types/node@22.20.3'

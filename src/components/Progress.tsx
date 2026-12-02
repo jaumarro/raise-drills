@@ -1,4 +1,5 @@
 import type { KeyErrors, WeeklyProgress } from '../adapters/mock-progress';
+import { ProgressChart } from './ProgressChart';
 import './layout-flow.css';
 
 const DRILL_COLUMNS = [['keys', 'Keys'], ['code', 'Code'], ['navigate', 'Navigate'], ['chords', 'Chords']] as const;
@@ -56,6 +57,7 @@ export function Progress({ weekly, keyErrors }: { weekly: WeeklyProgress[]; keyE
           <p>Eight weeks of made-up results, to shape this page before it reads your own.</p>
         </div>
       </header>
+      <section className="progress-section"><ProgressChart rows={weekly} /></section>
       <section className="progress-section"><WeeklyTable rows={weekly} /></section>
       <section className="progress-section"><KeyErrorsTable rows={keyErrors} /></section>
     </div>

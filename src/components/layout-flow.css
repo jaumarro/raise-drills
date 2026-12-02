@@ -215,6 +215,21 @@
   background: var(--layout-panel);
 }
 
+.progress-chart {
+  margin: 0;
+  padding: 20px;
+}
+
+.progress-chart figcaption {
+  margin-bottom: 8px;
+  color: var(--layout-muted);
+  font-size: 0.9rem;
+}
+
+.progress-chart-plot {
+  height: 360px;
+}
+
 .progress-table {
   width: 100%;
   border-collapse: collapse;
