@@ -16,7 +16,8 @@ const W2 = '2026-09-14';
 const W3 = '2026-09-21';
 
 test('the page state follows the layout, then the number of practised periods', () => {
-  assert.equal(progressState({ hasLayout: false, periods: 4 }), 'no-layout');
+  assert.equal(progressState({ hasLayout: false, periods: 0 }), 'no-layout');
+  assert.equal(progressState({ hasLayout: false, periods: 4 }), 'trend');
   assert.equal(progressState({ hasLayout: true, periods: 0 }), 'empty');
   assert.equal(progressState({ hasLayout: true, periods: 1 }), 'first-period');
   assert.equal(progressState({ hasLayout: true, periods: 2 }), 'trend');
