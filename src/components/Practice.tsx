@@ -23,13 +23,10 @@ export function Practice({ mode }: { mode: DrillMode }) {
         </div>
       )}
       {!record && (
-        <aside className="practice-stock-callout">
-          <div>
-            <strong>You are practicing on the stock Raise 2 layout.</strong>
-            <p>Load your Bazecor export so the drills use your own keys, layers and macros.</p>
-          </div>
-          <Link href="/layout" className="button primary small">Load my layout</Link>
-        </aside>
+        <p className="practice-stock-tag">
+          <span>Stock layout</span>
+          <Link href="/layout">Load your Bazecor backup</Link>
+        </p>
       )}
       <Trainer data={record?.data ?? stockLayout} mode={mode} />
     </section>
