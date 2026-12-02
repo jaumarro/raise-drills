@@ -1,28 +1,32 @@
 import { config, createSpec, geom, pipe, scale, style, type Data, type Spec } from '@graphysdk/react';
-import type { DrillAccuracy, KeyErrors, Mastery } from '../../adapters/mock-progress';
+import type { KeyErrors, Mastery } from '../../adapters/mock-progress';
+import type { Resolution } from '../../core/domain/history.mjs';
+import type { AccuracyEnds } from '../../core/domain/progress.mjs';
 import { HIDE_BADGE, siteStyles, type Colors } from './chart-theme';
-import { DRILLS, type Speedup } from './drills';
+import { DRILLS, PERIOD_HEADING, type Speedup } from './drills';
 import { kit } from './kit';
 
 // Values are already 0 to 100, so a unit label rather than a percent format that would multiply them.
 const PERCENT = { type: 'unit', label: '%' } as const;
 
-export function speedData(rows: Speedup[]): Data {
+export function speedData(rows: Speedup[], period: Resolution): Data {
   return {
-    columns: [{ key: 'weekStart', label: 'Week of' }, { key: 'drill', label: 'Drill' }, { key: 'speedup', label: 'Times faster than week 1', valueFormat: { type: 'unit', label: '×', side: 'before' } }],
+    columns: [{ key: 'weekStart', label: PERIOD_HEADING[period] }, { key: 'drill', label: 'Drill' }, { key: 'speedup', label: `Times faster than its first ${period}`, valueFormat: { type: 'unit', label: '×', side: 'before' } }],
     rows: rows.map(({ weekStart, label, speedup }) => ({ weekStart, drill: label, speedup })),
   };
 }
 
+type ChartDrill = (typeof DRILLS)[number];
+
 // Every line starts at 1×, so the axis starts there too and the fan uses the whole plot.
-export function speedSpec(colors: Colors): Spec {
+export function speedSpec(colors: Colors, drills: readonly ChartDrill[]): Spec {
   return pipe(
     createSpec({ x: 'weekStart', y: 'speedup', color: 'drill' }),
     geom.line(),
     geom.point({ interactive: false }),
     scale.x(),
     scale.y.continuous({ domainMin: 1 }),
-    scale.color.discrete({ domain: DRILLS.map(drill => drill.label), range: DRILLS.map(drill => colors[drill.color]) }),
+    scale.color.discrete({ domain: drills.map(drill => drill.label), range: drills.map(drill => colors[drill.color]) }),
     config({ ...HIDE_BADGE, legend: { position: 'none' }, headline: { show: 'current', compareWith: 'first' } }),
     siteStyles(colors, [
       style.geom.line({ strokeWidth: 2.5 }),
@@ -31,28 +35,27 @@ export function speedSpec(colors: Colors): Spec {
   );
 }
 
-export const FIRST_WEEK = 'Week 1';
+const FIRST = 'First';
+const LATEST = 'Latest';
 
-export function accuracyData(rows: DrillAccuracy[]): Data {
-  const weeks = [...new Set(rows.map(row => row.weekStart))].sort();
-  const lastWeek = `Week ${weeks.length}`;
-  const ends = [{ week: FIRST_WEEK, weekStart: weeks[0] }, { week: lastWeek, weekStart: weeks.at(-1) }];
-  const label = (id: string) => DRILLS.find(drill => drill.id === id)?.label ?? id;
+// A drill seen in one period only gets a single dot: there is no first period to compare it with.
+export function accuracyData(ends: AccuracyEnds[]): Data {
   return {
-    columns: [{ key: 'drill', label: 'Drill' }, { key: 'week', label: 'Week' }, { key: 'accuracy', label: 'Accuracy', valueFormat: PERCENT }],
-    rows: ends.flatMap(({ week, weekStart }) =>
-      rows.filter(row => row.weekStart === weekStart).map(row => ({ drill: label(row.drill), week, accuracy: row.accuracy }))
-    ),
+    columns: [{ key: 'drill', label: 'Drill' }, { key: 'week', label: 'Period' }, { key: 'accuracy', label: 'Accuracy', valueFormat: PERCENT }],
+    rows: ends.flatMap(end => [
+      ...(end.first === null ? [] : [{ drill: end.label, week: FIRST, accuracy: end.first }]),
+      { drill: end.label, week: LATEST, accuracy: end.last },
+    ]),
   };
 }
 
 // Grouped by week so each band holds two dots; each drill's dots then take its card color, faded for the first week.
-export function accuracySpec(colors: Colors): Spec {
-  const drillFills = DRILLS.map(drill => kit.style.geom.dumbbell({ fill: colors[drill.color] }, { where: { variable: 'drill', eq: drill.label } }));
+export function accuracySpec(colors: Colors, drills: readonly ChartDrill[]): Spec {
+  const drillFills = drills.map(drill => kit.style.geom.dumbbell({ fill: colors[drill.color] }, { where: { variable: 'drill', eq: drill.label } }));
   return kit.pipe(
     kit.createSpec({ x: 'drill', y: 'accuracy', color: 'week' }),
     kit.geom.dumbbell({ dataLabels: { showDataLabels: true } }),
-    kit.scale.x.discrete({ domain: DRILLS.map(drill => drill.label) }),
+    kit.scale.x.discrete({ domain: drills.map(drill => drill.label) }),
     kit.scale.y.continuous({ domainMax: 100 }),
     kit.scale.color.discrete(),
     kit.coord.flip(),
@@ -64,7 +67,7 @@ export function accuracySpec(colors: Colors): Spec {
         kit.style.geom.dumbbell.connector({ stroke: colors.line, strokeWidth: 4 }),
         kit.style.dataLabel({ fontSize: 11, textColor: colors.muted }),
       ],
-      [...drillFills, kit.style.geom.dumbbell({ fillAlpha: 0.35 }, { where: { variable: 'week', eq: FIRST_WEEK } })]
+      [...drillFills, kit.style.geom.dumbbell({ fillAlpha: 0.35 }, { where: { variable: 'week', eq: FIRST } })]
     )
   );
 }
@@ -102,9 +105,9 @@ export const MASTERY_STATES = [
   { id: 'new', label: 'New', color: 'line' },
 ] as const;
 
-export function masteryData(rows: Mastery[]): Data {
+export function masteryData(rows: Mastery[], period: Resolution): Data {
   return {
-    columns: [{ key: 'weekStart', label: 'Week of' }, { key: 'state', label: 'State' }, { key: 'items', label: 'Keys' }],
+    columns: [{ key: 'weekStart', label: PERIOD_HEADING[period] }, { key: 'state', label: 'State' }, { key: 'items', label: 'Keys' }],
     rows: rows.flatMap(row => MASTERY_STATES.map(state => ({ weekStart: row.weekStart, state: state.label, items: row[state.id] }))),
   };
 }

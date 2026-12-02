@@ -1,20 +1,26 @@
 'use client';
 
 import { useCallback, useMemo } from 'react';
-import type { DrillAccuracy, KeyErrors, Mastery } from '../../adapters/mock-progress';
+import type { KeyErrors, Mastery } from '../../adapters/mock-progress';
+import type { Resolution } from '../../core/domain/history.mjs';
+import type { AccuracyEnds } from '../../core/domain/progress.mjs';
 import type { Colors } from './chart-theme';
-import type { Speedup } from './drills';
+import { drillsIn, type Speedup } from './drills';
 import { accuracyData, accuracySpec, keyErrorData, keyErrorSpec, masteryData, masterySpec, speedData, speedSpec, tileKey } from './specs';
 import { ThemedGraph } from './ThemedGraph';
 
-export function SpeedChart({ rows }: { rows: Speedup[] }) {
-  const data = useMemo(() => speedData(rows), [rows]);
-  return <ThemedGraph data={data} buildSpec={speedSpec} headline />;
+export function SpeedChart({ rows, period }: { rows: Speedup[]; period: Resolution }) {
+  const data = useMemo(() => speedData(rows, period), [rows, period]);
+  const drills = useMemo(() => drillsIn(rows), [rows]);
+  const buildSpec = useCallback((colors: Colors) => speedSpec(colors, drills), [drills]);
+  return <ThemedGraph data={data} buildSpec={buildSpec} headline />;
 }
 
-export function AccuracyChart({ rows }: { rows: DrillAccuracy[] }) {
-  const data = useMemo(() => accuracyData(rows), [rows]);
-  return <ThemedGraph data={data} buildSpec={accuracySpec} />;
+export function AccuracyChart({ ends }: { ends: AccuracyEnds[] }) {
+  const data = useMemo(() => accuracyData(ends), [ends]);
+  const drills = useMemo(() => drillsIn(ends.map(end => ({ drill: end.id }))), [ends]);
+  const buildSpec = useCallback((colors: Colors) => accuracySpec(colors, drills), [drills]);
+  return <ThemedGraph data={data} buildSpec={buildSpec} />;
 }
 
 // Eight columns still read at half the page; the full list stays in the table.
@@ -27,8 +33,8 @@ export function KeyErrorChart({ rows }: { rows: KeyErrors[] }) {
   return <ThemedGraph data={data} buildSpec={buildSpec} />;
 }
 
-export function MasteryChart({ rows }: { rows: Mastery[] }) {
-  const data = useMemo(() => masteryData(rows), [rows]);
+export function MasteryChart({ rows, period }: { rows: Mastery[]; period: Resolution }) {
+  const data = useMemo(() => masteryData(rows, period), [rows, period]);
   return <ThemedGraph data={data} buildSpec={masterySpec} />;
 }
 
