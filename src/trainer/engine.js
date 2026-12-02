@@ -14,7 +14,7 @@ const sessionLayoutPrefs=new Map();
 
 // The established hardware trainer is isolated behind a React lifecycle adapter.
 // Root-scoped events preserve native Tab navigation; disposal cancels every timer.
-export function mountTrainer(root, exportData, initialMode='keys', preview=false, live=false) {
+export function mountTrainer(root, exportData, initialMode='keys', preview=false, live=false, basics=false) {
 validateExport(exportData);
 root.innerHTML=markup;
 const platform=detectPlatform(navigator);
@@ -894,7 +894,7 @@ function guideFor(available){
   if(guide===null){
     const fresh=!Object.values(stats.keys??{}).some(s=>s.seen);
     const thumbs=new Set(isRaise(layout)?[...thumbPositions('left'),...thumbPositions('right')]:[]);
-    guide=fresh?guidedSteps(available,{plain:it=>!modString(it.mods),isThumb:pos=>thumbs.has(pos),glyph:it=>glyphFor(it.info)}):[];
+    guide=fresh||basics?guidedSteps(available,{plain:it=>!modString(it.mods),isThumb:pos=>thumbs.has(pos),glyph:it=>glyphFor(it.info)}):[];
   }
   return guide;
 }

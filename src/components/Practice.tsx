@@ -7,7 +7,7 @@ import { useLayout } from './LayoutProvider';
 import stockLayout from '../../layouts/raise2-stock.json';
 import './layout-flow.css';
 
-export function Practice({ mode }: { mode: DrillMode }) {
+export function Practice({ mode, basics = false }: { mode: DrillMode; basics?: boolean }) {
   const { record, ready, notice, dismissNotice } = useLayout();
 
   if (!ready) {
@@ -28,7 +28,7 @@ export function Practice({ mode }: { mode: DrillMode }) {
           <Link href="/layout">Load your Bazecor backup</Link>
         </p>
       )}
-      <Trainer data={record?.data ?? stockLayout} mode={mode} />
+      <Trainer data={record?.data ?? stockLayout} mode={mode} basics={basics} />
     </section>
   );
 }

@@ -14,12 +14,13 @@ export async function generateMetadata({params}: {params: Promise<{mode: string}
   const images = [{url: '/opengraph-image', width: size.width, height: size.height, alt}];
   return {title: drill.name, description, alternates: {canonical: url}, openGraph: {title: `${drill.name} · Raise Drills`, description, url, images}};
 }
-export default async function Page({params}: {params: Promise<{mode: string}>}) {
+export default async function Page({params, searchParams}: {params: Promise<{mode: string}>; searchParams: Promise<{start?: string}>}) {
   const {mode} = await params;
+  const {start} = await searchParams;
   const drill = DRILLS.find(drill => drill.id === mode);
   if (!drill) notFound();
   return <>
     <h1 className="sr-only">{drill.name}: Dygma Raise 2 practice</h1>
-    <Practice mode={drill.id} />
+    <Practice mode={drill.id} basics={start === 'basics'} />
   </>;
 }

@@ -63,7 +63,7 @@ export function LayoutManager() {
         </div>
         <div className="layout-page-actions">
           {usingStock && <a className="button primary" href="#layout-import-title">Load your layout</a>}
-          {record && <a className={usingStock ? 'button secondary' : 'button primary'} href="/practice/keys">Start practicing</a>}
+          {record && <a className={usingStock ? 'button secondary' : 'button primary'} href="/practice/keys?start=basics">Start practicing</a>}
         </div>
       </header>
 

@@ -21,7 +21,7 @@ export function Home() {
       <section className="hero page-container" aria-labelledby="hero-title">
         <div className="hero-copy">
           <div className="hero-headline-row"><h1 id="hero-title">New Raise 2?<br /><span>Feeling slow on it is normal.</span></h1></div>
-          <div className="hero-bottom-row"><p className="hero-description">The split, the thumb keys and the layers take a while to sink in. These short drills use your own Bazecor layout, so you practice the keys your keyboard actually has.</p><div className="hero-actions"><Link href="/practice/keys" className="button primary">Start with the basics <ArrowRight size={18} aria-hidden="true" /></Link><Link href="/layout" className="button secondary"><FileJson size={16} aria-hidden="true" />{record ? "See my layout" : "Load my layout"}</Link></div></div>
+          <div className="hero-bottom-row"><p className="hero-description">The split, the thumb keys and the layers take a while to sink in. These short drills use your own Bazecor layout, so you practice the keys your keyboard actually has.</p><div className="hero-actions"><Link href="/practice/keys?start=basics" className="button primary">Start with the basics <ArrowRight size={18} aria-hidden="true" /></Link><Link href="/layout" className="button secondary"><FileJson size={16} aria-hidden="true" />{record ? "See my layout" : "Load my layout"}</Link></div></div>
         </div>
         <div className="keyboard-studio">
           <div className="studio-topline"><span className="studio-title">RAISE 2 <span className="studio-separator">/</span> LAYER MAP</span><span className="studio-badge">{ready && record && !record.demo ? (record.sessionOnly ? "YOUR LAYOUT · SESSION ONLY" : "YOUR LAYOUT") : "STOCK LAYOUT"}</span></div>
