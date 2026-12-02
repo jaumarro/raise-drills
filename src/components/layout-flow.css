@@ -244,6 +244,11 @@
   height: max(300px, 37.5cqi);
 }
 
+/* The headline strip is drawn inside the plot box; this gives its height back to the plot. */
+.progress-chart-plot.has-headline {
+  height: calc(max(300px, 37.5cqi) + 88px);
+}
+
 .progress-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -9,7 +9,7 @@ import { ThemedGraph } from './ThemedGraph';
 
 export function SpeedChart({ rows }: { rows: Speedup[] }) {
   const data = useMemo(() => speedData(rows), [rows]);
-  return <ThemedGraph data={data} buildSpec={speedSpec} />;
+  return <ThemedGraph data={data} buildSpec={speedSpec} headline />;
 }
 
 export function AccuracyChart({ rows }: { rows: DrillAccuracy[] }) {
