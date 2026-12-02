@@ -49,15 +49,15 @@ export function LayoutManager() {
     <main className="layout-page">
       <header className="layout-page-header">
         <div>
-          <p className="eyebrow">MY LAYOUT</p>
-          <h1>{record ? 'Your Raise, mapped.' : 'Bring your Raise 2 layout.'}</h1>
+          <p className="eyebrow accent">MY LAYOUT</p>
+          <h1 className="page-title">{record ? 'Your Raise, mapped.' : 'Bring your Raise 2 layout.'}</h1>
           <p>
             {record
               ? 'Review the layout used by every drill, or replace it with a newer Bazecor backup.'
               : 'Import a Bazecor JSON backup to make every practice session match your keyboard.'}
           </p>
         </div>
-        {record && <a className="button button-primary" href="/practice/keys">Start practicing</a>}
+        {record && <a className="button primary" href="/practice/keys">Start practicing</a>}
       </header>
 
       {notice && (
@@ -69,7 +69,7 @@ export function LayoutManager() {
 
       {record && details && (
         <>
-          <section className="layout-summary" aria-labelledby="layout-summary-title">
+          <section className="panel layout-summary" aria-labelledby="layout-summary-title">
             <div className="layout-summary-title">
               <span className="status-dot" aria-hidden="true" />
               <div>
@@ -88,7 +88,7 @@ export function LayoutManager() {
             </dl>
           </section>
 
-          <section className="layout-preview" aria-labelledby="layout-preview-title">
+          <section className="panel layout-preview" aria-labelledby="layout-preview-title">
             <div className="section-heading">
               <div>
                 <p className="eyebrow">LIVE PREVIEW</p>
@@ -101,7 +101,7 @@ export function LayoutManager() {
         </>
       )}
 
-      <section className="layout-import-panel" aria-labelledby="layout-import-title">
+      <section className="panel layout-import-panel" aria-labelledby="layout-import-title">
         <div className="section-heading">
           <div>
             <p className="eyebrow">{record ? 'REPLACE LAYOUT' : 'IMPORT LAYOUT'}</p>
@@ -131,12 +131,12 @@ export function LayoutManager() {
             disabled={busy}
             onChange={event => void accept(event.currentTarget.files?.[0])}
           />
-          <button className="button button-secondary" type="button" disabled={busy} onClick={() => fileRef.current?.click()}>
+          <button className="button secondary" type="button" disabled={busy} onClick={() => fileRef.current?.click()}>
             {busy ? 'Reading…' : record ? 'Choose replacement' : 'Choose JSON file'}
           </button>
         </div>
         {!record && (
-          <button className="text-action" type="button" onClick={useDemoLayout}>
+          <button className="text-link layout-demo-link" type="button" onClick={useDemoLayout}>
             Explore with the stock demo for this session
           </button>
         )}
@@ -147,7 +147,7 @@ export function LayoutManager() {
       </section>
 
       {record && (
-        <section className="layout-data-panel" aria-labelledby="layout-data-title">
+        <section className="panel layout-data-panel" aria-labelledby="layout-data-title">
           <div>
             <p className="eyebrow">LOCAL DATA</p>
             <h2 id="layout-data-title">Layout and progress controls</h2>
@@ -159,11 +159,11 @@ export function LayoutManager() {
               <span>Clear scores and learning history.</span>
               {confirming === 'progress' ? (
                 <div className="confirm-actions" role="group" aria-label="Confirm clearing practice progress">
-                  <button className="button button-danger" type="button" onClick={() => { clearProgress(); setConfirming(null); }}>Clear progress</button>
-                  <button className="button button-quiet" type="button" onClick={() => setConfirming(null)}>Cancel</button>
+                  <button className="button danger" type="button" onClick={() => { clearProgress(); setConfirming(null); }}>Clear progress</button>
+                  <button className="button ghost" type="button" onClick={() => setConfirming(null)}>Cancel</button>
                 </div>
               ) : (
-                <button className="button button-secondary" type="button" onClick={() => setConfirming('progress')}>Clear practice data</button>
+                <button className="button secondary" type="button" onClick={() => setConfirming('progress')}>Clear practice data</button>
               )}
             </div>
             <div>
@@ -171,11 +171,11 @@ export function LayoutManager() {
               <span>Remove the export and layout-specific calibration.</span>
               {confirming === 'delete' ? (
                 <div className="confirm-actions" role="group" aria-label="Confirm deleting saved layout">
-                  <button className="button button-danger" type="button" onClick={() => { removeLayout(); setConfirming(null); }}>Delete layout</button>
-                  <button className="button button-quiet" type="button" onClick={() => setConfirming(null)}>Cancel</button>
+                  <button className="button danger" type="button" onClick={() => { removeLayout(); setConfirming(null); }}>Delete layout</button>
+                  <button className="button ghost" type="button" onClick={() => setConfirming(null)}>Cancel</button>
                 </div>
               ) : (
-                <button className="button button-secondary" type="button" onClick={() => setConfirming('delete')}>Delete layout</button>
+                <button className="button secondary" type="button" onClick={() => setConfirming('delete')}>Delete layout</button>
               )}
             </div>
           </div>
