@@ -840,8 +840,8 @@ listen(root,'keyup',e=>{ if(!layout||e.target!==stage){return;} trackUp(e); });
 listen(window,'resize',()=>{ if(layout){paint();} });
 function clearPressed(){if(!layout){return;}down.clear();downAt.clear();inferredLayer=null;showLayer=routeLayer;paint();element('liveMods').textContent='–';element('liveLayer').textContent='';}
 listen(window,'blur',clearPressed);
-listen(stage,'blur',()=>{clearPressed();element('focus-status').textContent='Paused · focus the practice area to continue';});
-listen(stage,'focus',()=>{element('focus-status').textContent='Listening · Tab leaves practice';});
+listen(stage,'blur',()=>{clearPressed();element('focus-status').textContent='Paused · focus the practice area to continue';element('resume').hidden=false;});
+listen(stage,'focus',()=>{element('focus-status').textContent='Listening · Tab leaves practice';element('resume').hidden=true;});
 listen(window,'storage',e=>{
   if(e.key===STORE||e.key===null){stats=readStats();if(!preview){renderStats(mode);}}
   if(e.key===HISTORY_KEY||e.key===null){history=readHistory();}
