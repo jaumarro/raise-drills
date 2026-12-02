@@ -61,6 +61,24 @@ try {
   const snapshot = await page.locator('#preview [data-trainer-id="board"]').innerHTML();
   await page.keyboard.press('a');
   assert.equal(await page.locator('#preview [data-trainer-id="board"]').innerHTML(), snapshot);
+  await page.evaluate(() => { dispose(); localStorage.removeItem('raise.stats.v1'); localStorage.removeItem('raise.history.v1'); window.dispose=mountTrainer(document.querySelector('#preview'),data,'keys',true,true); });
+  const lit = () => page.locator('#preview [data-trainer-id="board"] .key.down').count();
+  await page.keyboard.down('Shift');
+  await page.keyboard.down('KeyA');
+  assert.ok(await lit() >= 2);
+  assert.match(await page.locator('#preview [data-trainer-id="liveMods"]').innerText(), /⇧/);
+  await page.waitForTimeout(200);
+  await page.keyboard.up('KeyA');
+  await page.keyboard.up('Shift');
+  assert.equal(await lit(), 0);
+  await page.keyboard.down('Numpad7');
+  assert.match(await page.locator('#preview [data-trainer-id="board"]').innerText(), /KP 7/);
+  assert.notEqual(await page.locator('#preview [data-trainer-id="liveLayer"]').innerText(), '');
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  assert.equal(await lit(), 0);
+  await page.keyboard.up('Numpad7');
+  assert.equal(await page.evaluate(() => localStorage.getItem('raise.stats.v1')), null);
+  assert.equal(await page.evaluate(() => localStorage.getItem('raise.history.v1')), null);
   await page.evaluate(() => { dispose(); localStorage.setItem('raise.prefs.v1',JSON.stringify({learned:null,thumbMap:{'left-top-outer':999},langs:42})); localStorage.setItem('raise.stats.v1',JSON.stringify({keys:{'Digit1|':{box:'<img>',seen:'evil'}}})); localStorage.setItem('raise.history.v1','{not json'); data.neuron.layers[0].name='<img src=x onerror="window.injected=true">'; window.dispose=mountTrainer(document.querySelector('#root'),data); window.disposePreview=mountTrainer(document.querySelector('#preview'),data,'keys',true); });
   assert.equal(await page.locator('.trainer img').count(), 0);
   assert.equal(await page.locator('.trainer [id]').count(), 0);
@@ -69,5 +87,5 @@ try {
   assert.equal(await page.locator('#root').innerHTML(), '');
   assert.equal(await page.locator('#preview').innerHTML(), '');
   assert.deepEqual(errors, []);
-  console.log('Trainer browser checks passed: 94 outputs, layers, all modes, practice history, focus, no double scoring, preview, corrupt storage, safe strings, cleanup.');
+  console.log('Trainer browser checks passed: 94 outputs, layers, all modes, practice history, focus, no double scoring, preview, live preview, corrupt storage, safe strings, cleanup.');
 } finally { await browser.close(); }
