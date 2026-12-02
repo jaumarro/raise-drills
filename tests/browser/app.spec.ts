@@ -67,5 +67,5 @@ test('mobile home has no horizontal overflow', async ({page}) => {
   await page.goto('/');
   await expect(page.locator('.hero-keyboard .key').first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await expect(page.getByRole('link', {name:'My layout L',exact:true})).toBeVisible();
+  await expect(page.getByRole('link', {name:'My layout',exact:true})).toBeVisible();
 });
