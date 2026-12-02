@@ -91,7 +91,7 @@ export function LayoutManager() {
               <h2 id="layout-preview-title">Layer map</h2>
               <span>{details.layers.length} layers in export</span>
             </div>
-            <Trainer data={record.data} mode="keys" preview />
+            <Trainer data={record.data} mode="keys" preview live />
           </section>
         </>
       )}
