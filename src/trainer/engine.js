@@ -968,17 +968,22 @@ function nextNav(){
   const text=pick.text; const from=Math.floor(Math.random()*(text.length+1));
   const targets=Array.from({length:text.length},(_,i)=>i).filter(i=>Math.abs(i-from)>=6&&text[i]!=='\n');
   const to=targets[Math.floor(Math.random()*targets.length)];
-  current={kind:'nav',id:pick.id,text,pos:from,target:to,keys:0,optimal:optimalKeys(text,from,to)};
+  current={kind:'nav',id:pick.id,lang:pick.lang,text,pos:from,target:to,keys:0,optimal:optimalKeys(text,from,to)};
   renderNav(); showBoard(null);
 }
 function renderNav(){
-  const {text,pos,target,keys,optimal}=current; let html='';
+  const {text,pos,target,keys,optimal,lang}=current;
+  const tints=syntaxClasses(text,lang); const cells=[];
   for(let i=0;i<=text.length;i++){
     const ch=i<text.length?text[i]:' '; const cls=[]; if(i===pos){cls.push('cursor');} if(i===target){cls.push('target');}
-    const body=ch==='\n'?' \n':escapeHtml(ch);
-    html+=cls.length?`<span class="${cls.join(' ')}">${body}</span>`:escapeHtml(ch);
+    if(i!==pos&&tints[i]){cls.push('t-'+tints[i]);}
+    const marked=cls.includes('cursor')||cls.includes('target');
+    const body=marked&&ch==='\n'?' \n':escapeHtml(ch);
+    const html=cls.length?`<span class="${cls.join(' ')}">${body}</span>`:body;
+    cells.push({ch,caret:i===pos,html});
   }
-  stage.innerHTML=`<div class="eyebrow"><span>move the cursor to the box</span></div><div class="nav">${html}</div><div class="hint">${keys} keys so far, optimal is <b>${optimal}</b>. ${EDIT.hint}</div>`;
+  stage.innerHTML=`<div class="eyebrow"><span>move the cursor to the box</span></div>${editorHtml(cells,lang,'nav')}<div class="hint">${keys} keys so far, optimal is <b>${optimal}</b>. ${EDIT.hint}</div>`;
+  keepInView('.cursor,.target');
 }
 function handleNavMode(e){
   if(isModifierCode(e.code)){return;}
