@@ -116,7 +116,8 @@ export function masterySpec(colors: Colors): Spec {
     scale.x(),
     scale.y.continuous(),
     scale.color.discrete({ domain: MASTERY_STATES.map(state => state.label), range: MASTERY_STATES.map(state => colors[state.color]) }),
-    config({ ...HIDE_BADGE, legend: { position: 'bottom', align: 'center', display: 'pill' } }),
-    siteStyles(colors, [style.geom.bar({ cornerRadius: 3 })])
+    config({ ...HIDE_BADGE, legend: { position: 'right', display: 'direct' }, axes: { y: { position: 'left' } } }),
+    // Labels take their series color by default, and New's border grey is too dark to read as text.
+    siteStyles(colors, [style.geom.bar({ cornerRadius: 3 })], [style.legend.directLabel({ textColor: colors.ink })])
   );
 }
