@@ -20,7 +20,7 @@ export function speedSpec(colors: Colors): Spec {
     scale.x(),
     scale.y.continuous({ domainMin: 1 }),
     scale.color.discrete({ domain: DRILLS.map(drill => drill.label), range: DRILLS.map(drill => colors[drill.color]) }),
-    config({ ...HIDE_BADGE, legend: { position: 'bottom', align: 'center', display: 'pill' } }),
+    config({ ...HIDE_BADGE, legend: { position: 'none' }, headline: { show: 'current', compareWith: 'first' } }),
     siteStyles(colors, [
       style.geom.line({ strokeWidth: 2.5 }),
       style.geom.point({ stroke: colors.surface, strokeWidth: 2, size: 7 }),
