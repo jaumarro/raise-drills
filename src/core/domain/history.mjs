@@ -203,6 +203,13 @@ export function masteryRows(/** @type {History} */ history, /** @type {Resolutio
   });
 }
 
+/** Each practised drill over the whole history: items done, accuracy and median time per item. */
+export function drillTotals(/** @type {History} */ history) {
+  return [...mergeDrills(Object.values(history.days))]
+    .filter(([, tally]) => tally.done > 0)
+    .map(([drill, tally]) => ({ drill, done: tally.done, accuracy: round1((100 * tally.done) / (tally.done + tally.errors)), medianMs: medianTime(tally.times) }));
+}
+
 /** Errors per key over the most recent weeks of practice: where the user fails now, not where they failed at the start. */
 export function keyErrorRows(/** @type {History} */ history, recentWeeks = 2) {
   const days = sortedDays(history);

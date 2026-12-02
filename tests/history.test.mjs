@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  accuracyRows, emptyHistory, historyWeekStart, keyErrorRows, logDrillResult, logKeyPress, logMastery,
+  accuracyRows, drillTotals, emptyHistory, historyWeekStart, keyErrorRows, logDrillResult, logKeyPress, logMastery,
   masteryRows, medianTime, periodStart, pickResolution, sanitizeHistory, speedRows,
 } from '../src/core/domain/history.mjs';
 
@@ -50,6 +50,20 @@ test('results merge into the period they happened in, per drill', () => {
     { periodStart: '2026-09-01', drill: 'prose', accuracy: 50 },
     { periodStart: '2026-09-01', drill: 'keys', accuracy: 50 },
   ]);
+});
+
+test('drill totals add up every day of practice', () => {
+  const history = emptyHistory();
+  logDrillResult(history, 'keys', { ms: 1000, errors: 1, at: monday });
+  logDrillResult(history, 'keys', { ms: 1000, errors: 0, at: nextMonday });
+  logDrillResult(history, 'prose', { ms: 9000, errors: 0, at: sunday });
+  const totals = drillTotals(history);
+  assert.deepEqual(totals.map(({ drill, done, accuracy }) => ({ drill, done, accuracy })), [
+    { drill: 'keys', done: 2, accuracy: 66.7 },
+    { drill: 'prose', done: 1, accuracy: 100 },
+  ]);
+  assert.ok(Math.abs(totals[0].medianMs - 1000) / 1000 < 0.05);
+  assert.deepEqual(drillTotals(emptyHistory()), []);
 });
 
 test('unknown drills are ignored', () => {
