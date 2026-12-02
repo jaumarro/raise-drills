@@ -52,8 +52,8 @@ export function Progress({ weekly, keyErrors }: { weekly: WeeklyProgress[]; keyE
     <div className="layout-page progress-page">
       <header className="layout-page-header">
         <div>
-          <p className="eyebrow">MY PROGRESS · SAMPLE DATA</p>
-          <h1>See how far you’ve come.</h1>
+          <p className="eyebrow accent">Sample data</p>
+          <h1 className="page-title">Your progress</h1>
           <p>Eight weeks of made-up results, to shape this page before it reads your own.</p>
         </div>
       </header>
