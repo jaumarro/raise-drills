@@ -457,6 +457,9 @@ addLines('ts',[
 "export default defineConfig({ plugins: [react()], resolve: { alias: { '@': '/src' } } });",
 "if (!(error instanceof HttpError) || error.status >= 500) { throw error; }",
 "let x = 0; while (x < 10) { x += 2; } // x === 10",
+"export function clamp(value: number, min = 0, max = 1) {\n  return Math.min(max, Math.max(min, value));\n}",
+"for (const row of rows) {\n  if (!row.id) continue;\n  byId.set(row.id, row);\n}",
+"try {\n  await save(draft);\n} catch (error) {\n  console.error('save failed', error);\n}",
 ]);
 addLines('bash',[
 "git rebase -i HEAD~3 && git push --force-with-lease",
@@ -479,6 +482,9 @@ addLines('bash',[
 "gh pr create --base main --title 'fix: tick offset' --body-file .github/PR.md",
 "history | awk '{print $2}' | sort | uniq -c | sort -rn | head -10",
 "sed -n '120,140p' src/index.ts | cat -A | less",
+"set -euo pipefail\ncd \"$(dirname \"$0\")/..\"\npnpm install --frozen-lockfile",
+"if [ -f .env ]; then\n  source .env\nfi",
+"for f in src/*.ts; do\n  echo \"$f\"\ndone",
 ]);
 addLines('sql',[
 "ALTER TABLE charts ADD COLUMN archived_at timestamptz NULL DEFAULT NULL;",
@@ -491,6 +497,9 @@ addLines('sql',[
 "DELETE FROM sessions WHERE expires_at < now() - interval '30 days';",
 "SELECT coalesce(json_agg(t ORDER BY t.rank), '[]'::json) FROM (SELECT * FROM results WHERE run_id = $1) t;",
 "EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM charts WHERE user_id = 'a1b2' AND created_at > '2026-01-01';",
+"SELECT plan, count(*) AS users\nFROM accounts\nWHERE deleted_at IS NULL\nGROUP BY plan;",
+"CREATE TABLE tags (\n  id serial PRIMARY KEY,\n  name text NOT NULL UNIQUE\n);",
+"UPDATE charts\nSET archived_at = now()\nWHERE updated_at < now() - interval '1 year';",
 ]);
 addLines('yaml',[
 "    - run: pnpm install --frozen-lockfile",
@@ -501,6 +510,9 @@ addLines('yaml',[
 "    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')",
 "  - name: Cache pnpm store",
 "    with: { node-version: 20, cache: 'pnpm' }",
+"jobs:\n  test:\n    runs-on: ubuntu-latest",
+"services:\n  db:\n    image: postgres:16\n    ports: [\"5432:5432\"]",
+"steps:\n  - uses: actions/checkout@v4\n  - run: pnpm test",
 ]);
 addLines('json',[
 "  \"exports\": { \".\": { \"import\": \"./dist/index.js\", \"types\": \"./dist/index.d.ts\" } },",
@@ -508,6 +520,9 @@ addLines('json',[
 "  \"scripts\": { \"test\": \"TZ=utc vitest run\", \"lint\": \"eslint . --max-warnings 0\" },",
 "[{ \"x\": \"2026-01-01\", \"y\": 12.5 }, { \"x\": \"2026-01-02\", \"y\": null }]",
 "  \"compilerOptions\": { \"strict\": true, \"noUncheckedIndexedAccess\": true, \"target\": \"ES2022\" }",
+"{\n  \"name\": \"@acme/charts\",\n  \"version\": \"1.4.0\",\n  \"private\": true\n}",
+"\"engines\": {\n  \"node\": \">=20\",\n  \"pnpm\": \">=9\"\n}",
+"[\n  { \"id\": 1, \"done\": false },\n  { \"id\": 2, \"done\": true }\n]",
 ]);
 addLines('css',[
 ".toolbar > button:not(:last-child)::after { content: '|'; margin: 0 0.5rem; opacity: 0.4; }",
@@ -516,6 +531,9 @@ addLines('css',[
 ".card:has(> img[loading='lazy']):hover { transform: translateY(-2px); transition: transform 150ms ease-out; }",
 "h1 { font: 600 clamp(1.5rem, 2vw + 1rem, 3rem) / 1.1 'IBM Plex Sans', sans-serif; text-wrap: balance; }",
 "@container (min-width: 40rem) { .panel { grid-template-columns: 1fr 2fr; } }",
+".button {\n  padding: 0.5rem 1rem;\n  border-radius: 6px;\n}",
+":root {\n  --accent: #72f5d4;\n  --radius: 8px;\n}",
+"@media (max-width: 600px) {\n  .sidebar { display: none; }\n}",
 ]);
 addLines('md',[
 "- [ ] bump version in `package.json` and run `pnpm changeset version`",
@@ -524,6 +542,8 @@ addLines('md',[
 "See [ADR-042](docs/adr/042-command-api.md) for the reasoning; the `--dry-run` flag stays.",
 "> **Note:** `date-utils@2.4.x` drops Node 18. Pin `engines.node >= 20`.",
 "```bash\npnpm --filter @acme/web build\n```",
+"## Setup\n\n1. Run `pnpm install`.\n2. Copy `.env.example` to `.env`.",
+"| Key | Action |\n| --- | --- |\n| `Esc` | close |",
 ]);
 addLines('py',[
 "def chunk(items: list[T], size: int) -> Iterator[list[T]]:",
@@ -536,6 +556,9 @@ addLines('py',[
 "result = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True, check=True)",
 "df = df[df['created_at'] >= '2026-01-01'].groupby('plan')['revenue'].agg(['sum', 'mean'])",
 "async with httpx.AsyncClient(timeout=10.0) as client: resp = await client.get(url, params={'limit': 20})",
+"def mean(values: list[float]) -> float:\n    if not values:\n        return 0.0\n    return sum(values) / len(values)",
+"for path in paths:\n    with open(path) as fh:\n        rows.extend(json.load(fh))",
+"class Config:\n    def __init__(self, env: str):\n        self.env = env",
 ]);
 addLines('go',[
 "func (s *Server) handleGet(w http.ResponseWriter, r *http.Request) {",
@@ -546,6 +569,9 @@ addLines('go',[
 "type Store interface { Get(ctx context.Context, id string) (*Chart, error) }",
 "log.Printf(\"listening on %s (env=%s)\", addr, os.Getenv(\"APP_ENV\"))",
 "sort.Slice(rows, func(a, b int) bool { return rows[a].Score > rows[b].Score })",
+"func Max(a, b int) int {\n    if a > b {\n        return a\n    }\n    return b\n}",
+"if err != nil {\n    return fmt.Errorf(\"load: %w\", err)\n}",
+"type Chart struct {\n    ID    string `json:\"id\"`\n    Title string `json:\"title\"`\n}",
 ]);
 addLines('rs',[
 "let total: u64 = items.iter().map(|item| item.price).sum();",
@@ -556,6 +582,9 @@ addLines('rs',[
 "impl<'a, T: Display + ?Sized> Fmt for Wrapper<'a, T> { fn fmt(&self) -> String { format!(\"[{}]\", self.0) } }",
 "let file = File::open(&path).with_context(|| format!(\"opening {}\", path.display()))?;",
 "tokio::spawn(async move { while let Some(msg) = rx.recv().await { handle(msg).await; } });",
+"fn area(w: f64, h: f64) -> f64 {\n    w * h\n}",
+"for line in input.lines() {\n    let n: i64 = line.parse()?;\n    total += n;\n}",
+"match cmd {\n    \"up\" => y -= 1,\n    \"down\" => y += 1,\n    _ => {}\n}",
 ]);
 addLines('php',[
 "public function handle(Request $request): JsonResponse",
@@ -566,6 +595,9 @@ addLines('php',[
 "echo json_encode(['ok' => true, 'items' => $items], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);",
 "namespace App\\Http\\Controllers; use Illuminate\\Http\\Request;",
 "foreach ($groups as $key => $group) { $totals[$key] = array_sum(array_column($group, 'amount')); }",
+"function total(array $items): int\n{\n    return array_sum($items);\n}",
+"if ($user === null) {\n    abort(404);\n}",
+"$query = DB::table('charts')\n    ->where('user_id', $id)\n    ->latest()\n    ->get();",
 ]);
 
 addNav('ts',`export function groupBy<T, K extends string>(items: T[], keyOf: (item: T) => K): Record<K, T[]> {
@@ -904,7 +936,8 @@ function renderCode(){
     stage.innerHTML=`<div class="eyebrow"><span>type the sentence</span></div><div class="code prose">${cells.map(cell=>cell.html).join('')}</div>${hint}`;
     return;
   }
-  stage.innerHTML=`<div class="eyebrow"><span>type the line</span></div>${editorHtml(cells,current.lang,'code')}${hint}`;
+  const eyebrow=current.target.includes('\n')?'type the snippet':'type the line';
+  stage.innerHTML=`<div class="eyebrow"><span>${eyebrow}</span></div>${editorHtml(cells,current.lang,'code')}${hint}`;
   keepInView('.cur');
 }
 function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
