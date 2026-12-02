@@ -1,6 +1,8 @@
 import { config, createSpec, geom, pipe, scale, style, type Data, type Spec } from '@graphysdk/react';
-import type { ProseSpeed } from '../../adapters/mock-progress';
+import type { DrillAccuracy, ProseSpeed } from '../../adapters/mock-progress';
 import { HIDE_BADGE, siteStyles, type Colors } from './chart-theme';
+import { DRILLS } from './drills';
+import { kit } from './kit';
 
 export function speedData(rows: ProseSpeed[]): Data {
   return {
@@ -26,3 +28,42 @@ export function speedSpec(colors: Colors, oldWpm: number): Spec {
     ])
   );
 }
+
+export const FIRST_WEEK = 'Week 1';
+
+export function accuracyData(rows: DrillAccuracy[]): Data {
+  const weeks = [...new Set(rows.map(row => row.weekStart))].sort();
+  const lastWeek = `Week ${weeks.length}`;
+  const ends = [{ week: FIRST_WEEK, weekStart: weeks[0] }, { week: lastWeek, weekStart: weeks.at(-1) }];
+  const label = (id: string) => DRILLS.find(drill => drill.id === id)?.label ?? id;
+  return {
+    columns: [{ key: 'drill', label: 'Drill' }, { key: 'week', label: 'Week' }, { key: 'accuracy', label: 'Accuracy %' }],
+    rows: ends.flatMap(({ week, weekStart }) =>
+      rows.filter(row => row.weekStart === weekStart).map(row => ({ drill: label(row.drill), week, accuracy: row.accuracy }))
+    ),
+  };
+}
+
+// Grouped by week so each band holds two dots; each drill's dots then take its card color, faded for the first week.
+export function accuracySpec(colors: Colors): Spec {
+  const drillFills = DRILLS.map(drill => kit.style.geom.dumbbell({ fill: colors[drill.color] }, { where: { variable: 'drill', eq: drill.label } }));
+  return kit.pipe(
+    kit.createSpec({ x: 'drill', y: 'accuracy', color: 'week' }),
+    kit.geom.dumbbell({ dataLabels: { showDataLabels: true } }),
+    kit.scale.x.discrete({ domain: DRILLS.map(drill => drill.label) }),
+    kit.scale.y.continuous({ domainMax: 100 }),
+    kit.scale.color.discrete(),
+    kit.coord.flip(),
+    kit.config({ ...HIDE_BADGE, legend: { position: 'none' } }),
+    siteStyles(
+      colors,
+      [
+        kit.style.geom.dumbbell({ size: 14, stroke: colors.surface, strokeWidth: 2 }),
+        kit.style.geom.dumbbell.connector({ stroke: colors.line, strokeWidth: 4 }),
+        kit.style.dataLabel({ fontSize: 11, textColor: colors.muted }),
+      ],
+      [...drillFills, kit.style.geom.dumbbell({ fillAlpha: 0.35 }, { where: { variable: 'week', eq: FIRST_WEEK } })]
+    )
+  );
+}
+
