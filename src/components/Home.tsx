@@ -33,7 +33,7 @@ export function Home() {
         <div className="hero-footnote"><span><ShieldCheck size={14} aria-hidden="true" /> Runs in your browser. Your layout is never uploaded.</span><span>Works with ISO and ANSI. No account needed.</span><a href="#drills" aria-label="See the drills"><ArrowDown size={17} /></a></div>
       </section>
       <section id="drills" className="drills-section page-container" aria-labelledby="drills-title">
-        <div className="section-heading"><div><span className="eyebrow">FIVE DRILLS</span><h2 id="drills-title">Where to start</h2></div><p>Start with Keys.<br />Move on when it feels easy.</p></div>
+        <div className="section-heading"><div><span className="eyebrow">Five drills</span><h2 id="drills-title">Where to start</h2></div><p>Start with Keys.<br />Move on when it feels easy.</p></div>
         <div className="drill-grid">{drills.map(({ number, key, slug, name, subtitle, description, Icon, sample, secondary, color, first }) => <Link key={slug} href={`/practice/${slug}`} className={`drill-card ${color}`}><div className="drill-card-top"><span>{number} / {subtitle}</span>{first ? <span className="drill-badge">Start here</span> : <Icon size={18} aria-hidden="true" />}</div><div className="drill-illustration" aria-hidden="true"><span className="illustration-key">{sample}</span><span className="illustration-small">{secondary}</span></div><h3>{name}</h3><p>{description}</p><div className="drill-card-bottom"><span>Start session <ArrowRight size={15} aria-hidden="true" /></span><span className="shortcut-hint">press <kbd>{key}</kbd></span></div></Link>)}</div>
       </section>
       <section className="setup-section page-container" aria-labelledby="setup-title">
