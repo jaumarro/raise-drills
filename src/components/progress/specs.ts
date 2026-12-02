@@ -1,4 +1,4 @@
-import { config, createSpec, geom, pipe, scale, style, type Data, type Spec } from '@graphysdk/react';
+import { annotation, config, createSpec, geom, pipe, scale, style, type Data, type Spec } from '@graphysdk/react';
 import type { DrillAccuracy, KeyErrors, Mastery, ProseSpeed } from '../../adapters/mock-progress';
 import { HIDE_BADGE, siteStyles, type Colors } from './chart-theme';
 import { DRILLS } from './drills';
@@ -11,20 +11,32 @@ export function speedData(rows: ProseSpeed[]): Data {
   };
 }
 
-export function speedSpec(colors: Colors, oldWpm: number): Spec {
+export type SpeedNote = { id: string; weekStart: string; text: string; edge?: boolean };
+
+// A note on the first week grows rightwards from its point, or half of it falls off the plot.
+function speedNote({ id, weekStart, text, edge }: SpeedNote, color: string) {
+  const textAlign = edge ? 'left' : 'center';
+  return annotation.text({
+    id,
+    content: { type: 'doc', content: [{ type: 'paragraph', attrs: { textAlign }, content: [{ type: 'text', text, marks: [{ type: 'textStyle', attrs: { color, fontSize: 12 } }] }] }] },
+    at: { anchorType: 'observation', anchorValue: weekStart, align: 'top', offset: { y: -14, unit: 'px' } },
+    width: 0.2,
+    align: edge ? 'bottomLeft' : 'bottom',
+  });
+}
+
+export function speedSpec(colors: Colors, notes: SpeedNote[]): Spec {
   return pipe(
     createSpec({ x: 'weekStart', y: 'wpm' }),
     geom.line(),
     geom.point({ interactive: false }),
-    geom.rule({ id: 'old', aes: { y: { value: oldWpm } }, params: { label: 'Old keyboard', labelPosition: 'start' } }),
     scale.x(),
     scale.y.continuous({ domainMin: 0 }),
-    config({ ...HIDE_BADGE, legend: { position: 'none' }, headline: { show: 'current', compareWith: 'first', size: 'medium' } }),
+    ...notes.map(note => speedNote(note, colors.muted)),
+    config({ ...HIDE_BADGE, legend: { position: 'none' }, headline: { show: 'current', compareWith: 'first', size: 'large' } }),
     siteStyles(colors, [
-      style.geom.line({ stroke: colors.mod, strokeWidth: 3 }),
+      style.geom.line({ stroke: colors.mod, strokeWidth: 3, fillAlpha: 0.25 }),
       style.geom.point({ fill: colors.mod, stroke: colors.surface, strokeWidth: 2, size: 8 }),
-      style.geom.rule({ stroke: colors.muted, strokeWidth: 1.5, dashArray: [6, 5] }),
-      style.geom.rule.label({ fontSize: 11 }),
     ])
   );
 }

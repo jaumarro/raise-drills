@@ -24,15 +24,12 @@ function ProgressFigure({ question, takeaway, chart, table }: FigureProps) {
   );
 }
 
-function speedTakeaway(rows: ProseSpeed[], oldWpm: number): string {
+const timesFirst = (rows: ProseSpeed[], wpm: number) => (wpm / rows[0].wpm).toFixed(1);
+
+function speedTakeaway(rows: ProseSpeed[]): string {
   const first = rows[0].wpm;
   const last = rows.at(-1)?.wpm ?? first;
-  const crossing = rows.findIndex(row => row.wpm >= oldWpm);
-  if (crossing === -1) {
-    const share = Math.round((100 * last) / oldWpm);
-    return `Down to ${first} WPM in week 1, ${last} WPM now: ${share}% of the ${oldWpm} you typed before. The dip is the normal cost of a split keyboard.`;
-  }
-  return `Down to ${first} WPM in week 1, back past your old ${oldWpm} WPM by week ${crossing + 1}. The dip is the normal cost of a split keyboard.`;
+  return `${first} WPM in week 1, ${last} WPM now: ${timesFirst(rows, last)}× your first week. A slow start is the normal cost of a split keyboard.`;
 }
 
 function accuracyEnds(rows: DrillAccuracy[]) {
@@ -77,7 +74,7 @@ function Table({ caption, head, rows }: { caption: string; head: string[]; rows:
   );
 }
 
-export function Progress({ sample, oldWpm }: { sample: ProgressSample; oldWpm: number }) {
+export function Progress({ sample }: { sample: ProgressSample }) {
   const { speed, accuracy, mastery, keyErrors } = sample;
   return (
     <div className="layout-page progress-page">
@@ -89,10 +86,10 @@ export function Progress({ sample, oldWpm }: { sample: ProgressSample; oldWpm: n
         </div>
       </header>
       <ProgressFigure
-        question="Am I getting back to my old speed?"
-        takeaway={speedTakeaway(speed, oldWpm)}
-        chart={<SpeedChart rows={speed} oldWpm={oldWpm} />}
-        table={<Table caption="Prose words per minute" head={['Week', 'WPM', `Of old ${oldWpm}`]} rows={speed.map((row, index) => [weekLabel(index), row.wpm, `${Math.round((100 * row.wpm) / oldWpm)}%`])} />}
+        question="Am I getting faster?"
+        takeaway={speedTakeaway(speed)}
+        chart={<SpeedChart rows={speed} />}
+        table={<Table caption="Prose words per minute" head={['Week', 'WPM', 'Against week 1']} rows={speed.map((row, index) => [weekLabel(index), row.wpm, `${timesFirst(speed, row.wpm)}×`])} />}
       />
       <ProgressFigure
         question="Am I making fewer mistakes?"

@@ -13,9 +13,6 @@ export type ProgressSample = {
   keyErrors: KeyErrors[];
 };
 
-// The sample user's prose speed on their previous keyboard.
-export const OLD_KEYBOARD_WPM = 68;
-
 const DATA_DIR =path.join(process.cwd(), 'test-data/analytics');
 
 // The mock files hold no quoted fields, so a plain split is enough.
