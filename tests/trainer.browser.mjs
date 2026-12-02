@@ -13,6 +13,7 @@ const source = [
   (await read('src/prose.js')).replace('export const', 'const'),
   (await read('src/trainer/platform.mjs')).replaceAll('export ', ''),
   (await read('src/trainer/syntax.mjs')).replaceAll('export ', ''),
+  (await read('src/trainer/guided.mjs')).replaceAll('export ', ''),
   (await read('src/trainer/engine.js')).replace(/^import .*;$/gm, '').replace('export function mountTrainer', 'function mountTrainer'),
 ].join('\n');
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'chrome', headless: true });
@@ -37,13 +38,15 @@ try {
   assert.equal(await page.evaluate(() => localStorage.getItem('raise.stats.v1')), null);
   assert.equal(await page.evaluate(() => localStorage.getItem('raise.history.v1')), null);
   await stage.focus();
-  await page.evaluate(() => { const el = document.querySelector('#root [data-trainer-id="stage"]'); el.dispatchEvent(new KeyboardEvent('keydown',{code:'Digit2',key:'2',bubbles:true,cancelable:true})); for(let i=0;i<3;i++) el.dispatchEvent(new KeyboardEvent('keydown',{code:'Digit1',key:'1',bubbles:true,cancelable:true})); });
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('raise.stats.v1')).keys['Digit1|'].seen), 2);
+  assert.match(await stage.innerText(), /step 1 of 3/i);
+  await page.evaluate(() => { const el = document.querySelector('#root [data-trainer-id="stage"]'); el.dispatchEvent(new KeyboardEvent('keydown',{code:'Digit2',key:'2',bubbles:true,cancelable:true})); el.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyQ',key:'q',bubbles:true,cancelable:true})); });
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('raise.stats.v1')).keys['KeyQ|'].seen), 2);
+  await page.waitForFunction(() => /step 2 of 3/i.test(document.querySelector('#root [data-trainer-id="stage"]').innerText));
   const today = () => page.evaluate(() => { const { days } = JSON.parse(localStorage.getItem('raise.history.v1')); return days[periodStart(new Date(), 'day')]; });
   const keysDay = await today();
   assert.equal(keysDay.drills.keys.done, 1);
   assert.equal(keysDay.drills.keys.errors, 1);
-  assert.deepEqual(keysDay.keys['L1\t1'], { key: '1', layer: 'L1', presses: 2, errors: 1 });
+  assert.deepEqual(keysDay.keys['L1\tq'], { key: 'q', layer: 'L1', presses: 2, errors: 1 });
   assert.deepEqual(keysDay.mastery, { new: 93, learning: 1, mastered: 0 });
   await page.evaluate(() => { dispose(); window.dispose=mountTrainer(document.querySelector('#root'),data,'code'); });
   await page.evaluate(() => { const el=document.querySelector('#root [data-trainer-id="stage"]'); const text=el.querySelector('.code').textContent; for(const key of text) el.dispatchEvent(new KeyboardEvent('keydown',{code:key==='\n'?'Enter':'KeyX',key,bubbles:true,cancelable:true})); });
