@@ -1,12 +1,14 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
-import { GraphProvider, GraphRenderer, config, createSpec, geom, pipe, scale } from '@graphysdk/react';
+import { useRef, useState, useSyncExternalStore } from 'react';
+import { GraphProvider, config, createSpec, geom, pipe, scale, useGraphHistoryShortcuts, type GraphHandle, type Spec } from '@graphysdk/react';
+import { EditableGraphRenderer } from '@graphysdk/react/editable';
 import type { WeeklyProgress } from '../adapters/mock-progress';
+import './graphy-editor.css';
 
 type ColorScheme = 'light' | 'dark';
 
-const spec = pipe(
+const initialSpec = pipe(
   createSpec({ x: 'week', y: 'wpm', color: 'drill' }),
   geom.line(),
   geom.point({ interactive: false }),
@@ -28,6 +30,9 @@ const serverTheme = (): ColorScheme => 'dark';
 
 export function ProgressChart({ rows }: { rows: WeeklyProgress[] }) {
   const colorScheme = useSyncExternalStore(subscribeTheme, readTheme, serverTheme);
+  const [spec, setSpec] = useState<Spec>(initialSpec);
+  const handleRef = useRef<GraphHandle>(null);
+  useGraphHistoryShortcuts(handleRef);
   const data = {
     columns: [{ key: 'week', label: 'Week' }, { key: 'drill', label: 'Drill' }, { key: 'wpm', label: 'WPM' }],
     rows: rows.map(({ week, drill, wpm }) => ({ week, drill, wpm })),
@@ -36,8 +41,8 @@ export function ProgressChart({ rows }: { rows: WeeklyProgress[] }) {
     <figure className="progress-chart">
       <figcaption>Words per minute per drill</figcaption>
       <div className="progress-chart-plot">
-        <GraphProvider data={data} spec={spec} colorScheme={colorScheme} telemetry={false}>
-          <GraphRenderer />
+        <GraphProvider data={data} spec={spec} onSpecChange={setSpec} handleRef={handleRef} colorScheme={colorScheme} telemetry={false}>
+          <EditableGraphRenderer mode="point-and-edit" />
         </GraphProvider>
       </div>
     </figure>
