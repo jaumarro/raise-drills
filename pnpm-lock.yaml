@@ -14,6 +14,9 @@ importers:
       '@fontsource/space-grotesk':
         specifier: ^5.3.0
         version: 5.3.0
+      '@graphysdk/geom-dumbbell':
+        specifier: 0.1.1-beta.1796213817439
+        version: 0.1.1-beta.1796213817439(@graphysdk/react@1.9.0-beta.1796213817439(b42177c92cf5d4b78caf76b18ed3258b))(react@19.3.0)
       '@graphysdk/react':
         specifier: 1.9.0-beta.1796213817439
         version: 1.9.0-beta.1796213817439(b42177c92cf5d4b78caf76b18ed3258b)
@@ -176,6 +179,12 @@ packages:
     peerDependenciesMeta:
       typescript:
         optional: true
+
+  '@graphysdk/geom-dumbbell@0.1.1-beta.1796213817439':
+    resolution: {integrity: sha512-xKq6lw1Lm/HZWTWkSTNworbLl/Ewn1Wa2TwBp6HbUowjQ28iyLWgdEt4Rly6n7InJ4URwN2fbERoxNrkeXHBLA==}
+    peerDependencies:
+      '@graphysdk/react': ^1.9.0-beta.1796213817439
+      react: ^19.0.0
 
   '@graphysdk/react-renderer@1.9.0-beta.1796213817439':
     resolution: {integrity: sha512-3d869iy+a2/bAxE1OH372fvSjS3yHY61R0lvbtodZvtvNBhKM4aapltyc6Iik3GHerFmGuOR6pGdkjG81NHm1w==}
@@ -1211,6 +1220,11 @@ snapshots:
       tslib: 2.8.1
     optionalDependencies:
       typescript: 7.0.2
+
+  '@graphysdk/geom-dumbbell@0.1.1-beta.1796213817439(@graphysdk/react@1.9.0-beta.1796213817439(b42177c92cf5d4b78caf76b18ed3258b))(react@19.3.0)':
+    dependencies:
+      '@graphysdk/react': 1.9.0-beta.1796213817439(b42177c92cf5d4b78caf76b18ed3258b)
+      react: 19.3.0
 
   '@graphysdk/react-renderer@1.9.0-beta.1796213817439(b42177c92cf5d4b78caf76b18ed3258b)':
     dependencies:

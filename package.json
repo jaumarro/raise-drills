@@ -21,6 +21,7 @@
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.0",
     "@fontsource/space-grotesk": "^5.3.0",
+    "@graphysdk/geom-dumbbell": "0.1.1-beta.1796213817439",
     "@graphysdk/react": "1.9.0-beta.1796213817439",
     "@tiptap/core": "^3.32.0",
     "@tiptap/extension-bold": "^3.32.0",
