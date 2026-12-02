@@ -417,8 +417,9 @@ function renderStats(mode){
   const cells=[['done',session.done,''],['accuracy',acc,'%'],['median time',medText,'s']];
   if(mode==='nav'){cells.push(['efficiency',session.keys?Math.round(100*session.optimal/session.keys):100,'%']);}
   const modeStats=stats[mode]??{}; const known=Object.values(modeStats).filter(s=>s.box>=3).length;
-  cells.push(['mastered',known,'/'+poolSize(mode)]);
-  el.innerHTML=cells.map(([k,v,u])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}<small>${u}</small></div></div>`).join('');
+  cells.push(['mastered',known,'/'+poolSize(mode),'3 in a row, each under 1.2 s']);
+  const note=text=>text?`<div class="note">${text}</div>`:'';
+  el.innerHTML=cells.map(([k,v,u,n])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}<small>${u}</small></div>${note(n)}</div>`).join('');
 }
 
 /* ---------- corpora ---------- */
