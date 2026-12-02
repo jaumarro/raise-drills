@@ -1,7 +1,6 @@
 'use client';
 
 import { useRef, useState, type DragEvent } from 'react';
-import Link from 'next/link';
 import type { DrillMode } from '../core/domain/training';
 import { Trainer } from './Trainer';
 import { useLayout } from './LayoutProvider';
@@ -45,7 +44,6 @@ export function Practice({ mode }: { mode: DrillMode }) {
             {record.demo ? 'Stock demo' : record.filename}
             {record.sessionOnly ? ' · session only' : ' · saved locally'}
           </span>
-          <Link href="/layout">Manage layout</Link>
         </div>
         <Trainer data={record.data} mode={mode} />
       </section>
