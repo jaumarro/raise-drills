@@ -297,7 +297,7 @@
 
 .drill-grid {
   display: grid;
-  grid-template-columns: repeat(4,minmax(0,1fr));
+  grid-template-columns: repeat(5,minmax(0,1fr));
   gap: 15px;
 }
 
@@ -319,6 +319,10 @@
   transform: translateY(-6px);
   border-color: color-mix(in srgb,var(--card-accent) 60%,var(--line));
   box-shadow: 0 12px 40px color-mix(in srgb,var(--card-accent) 7%,transparent);
+}
+
+.drill-card.amber {
+  --card-accent: var(--mod);
 }
 
 .drill-card.violet {
@@ -588,11 +592,17 @@
   }
 
   .drill-grid {
+    grid-template-columns: repeat(6,minmax(0,1fr));
     gap: 11px;
   }
 
   .drill-card {
+    grid-column: span 2;
     padding: 17px 15px;
+  }
+
+  .drill-card:nth-child(n+4) {
+    grid-column: span 3;
   }
 
   .drill-card h3 {
@@ -650,9 +660,15 @@
     gap: 15px;
   }
 
-  .drill-card {
+  .drill-card,
+  .drill-card:nth-child(n+4) {
+    grid-column: auto;
     padding: 20px 22px;
     min-height: 328px;
+  }
+
+  .drill-card:first-child {
+    grid-column: 1 / -1;
   }
 
   .drill-card h3 {

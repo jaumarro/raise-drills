@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowDown, ArrowRight, Braces, Command, CornerDownLeft, Crosshair, FileJson, Layers3, MoveUpRight, ShieldCheck } from "lucide-react";
+import { ArrowDown, ArrowRight, Braces, Command, CornerDownLeft, Crosshair, FileJson, Layers3, MoveUpRight, ShieldCheck, Type } from "lucide-react";
 import { useLayout } from "./LayoutProvider";
 import { Trainer } from "./Trainer";
 import stockLayout from "../../layouts/raise2-stock.json";
 
 const drills = [
   { number: "01", key: "1", slug: "keys", name: "Find your keys", subtitle: "KEYS", description: "One key at a time, including symbols on other layers and the thumb keys. The board shows where each one is.", Icon: Crosshair, sample: "A", secondary: "L2", color: "cyan", first: true },
-  { number: "02", key: "2", slug: "code", name: "Type symbols", subtitle: "CODE", description: "Real lines of code with brackets, quotes and operators. Good once you stop hunting for letters.", Icon: Braces, sample: "{ }", secondary: "</>", color: "violet", first: false },
-  { number: "03", key: "3", slug: "nav", name: "Move the cursor", subtitle: "NAVIGATE", description: "Reach a target with arrows, word jumps and line jumps, without the mouse.", Icon: MoveUpRight, sample: "↑", secondary: "← ↓ →", color: "lime", first: false },
-  { number: "04", key: "4", slug: "chords", name: "Learn shortcuts", subtitle: "CHORDS", description: "Common editor and terminal shortcuts, one combo at a time.", Icon: Command, sample: "⌘", secondary: "+ K", color: "peach", first: false },
+  { number: "02", key: "2", slug: "prose", name: "Type sentences", subtitle: "PROSE", description: "Plain sentences with capitals, commas and full stops. Builds speed on the letters before you add symbols.", Icon: Type, sample: "Aa", secondary: ". ,", color: "amber", first: false },
+  { number: "03", key: "3", slug: "code", name: "Type symbols", subtitle: "CODE", description: "Real lines of code with brackets, quotes and operators. Good once sentences feel easy.", Icon: Braces, sample: "{ }", secondary: "</>", color: "violet", first: false },
+  { number: "04", key: "4", slug: "nav", name: "Move the cursor", subtitle: "NAVIGATE", description: "Reach a target with arrows, word jumps and line jumps, without the mouse.", Icon: MoveUpRight, sample: "↑", secondary: "← ↓ →", color: "lime", first: false },
+  { number: "05", key: "5", slug: "chords", name: "Learn shortcuts", subtitle: "CHORDS", description: "Common editor and terminal shortcuts, one combo at a time.", Icon: Command, sample: "⌘", secondary: "+ K", color: "peach", first: false },
 ];
 
 export function Home() {
@@ -34,7 +35,7 @@ export function Home() {
         <div className="hero-footnote"><span><ShieldCheck size={14} aria-hidden="true" /> Runs in your browser. Your layout is never uploaded.</span><span>RAISE 2 · ISO + ANSI · NO ACCOUNT NEEDED</span><a href="#drills" aria-label="See the drills"><ArrowDown size={17} /></a></div>
       </section>
       <section id="drills" className="drills-section page-container" aria-labelledby="drills-title">
-        <div className="section-heading"><div><span className="eyebrow">FOUR DRILLS</span><h2 id="drills-title">Where to start</h2></div><p>Start with Keys.<br />Move on when it feels easy.</p></div>
+        <div className="section-heading"><div><span className="eyebrow">FIVE DRILLS</span><h2 id="drills-title">Where to start</h2></div><p>Start with Keys.<br />Move on when it feels easy.</p></div>
         <div className="drill-grid">{drills.map(({ number, key, slug, name, subtitle, description, Icon, sample, secondary, color, first }) => <Link key={slug} href={`/practice/${slug}`} className={`drill-card ${color}`}><div className="drill-card-top"><span>{number} / {subtitle}</span>{first ? <span className="drill-badge">Start here</span> : <Icon size={18} aria-hidden="true" />}</div><div className="drill-illustration" aria-hidden="true"><span className="illustration-key">{sample}</span><span className="illustration-small">{secondary}</span></div><h3>{name}</h3><p>{description}</p><div className="drill-card-bottom"><span>Start session <ArrowRight size={15} aria-hidden="true" /></span><span className="shortcut-hint">press <kbd>{key}</kbd></span></div></Link>)}</div>
       </section>
       <section className="setup-section page-container" aria-labelledby="setup-title">

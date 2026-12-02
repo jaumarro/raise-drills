@@ -8,9 +8,10 @@ import { ThemeControl } from "./ThemeControl";
 
 const shortcuts = [
   ["1", "Keys", "/practice/keys"],
-  ["2", "Code", "/practice/code"],
-  ["3", "Navigate", "/practice/nav"],
-  ["4", "Chords", "/practice/chords"],
+  ["2", "Prose", "/practice/prose"],
+  ["3", "Code", "/practice/code"],
+  ["4", "Navigate", "/practice/nav"],
+  ["5", "Chords", "/practice/chords"],
   ["L", "My layout", "/layout"],
 ] as const;
 
