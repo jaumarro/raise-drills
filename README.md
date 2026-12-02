@@ -52,7 +52,7 @@ For other Node providers, use `pnpm install --frozen-lockfile`, `pnpm build`, th
 
 ## Storage and privacy
 
-The app retains existing keys `raise.layout.v1`, `raise.prefs.v1`, and `raise.stats.v1`. Metadata and UI preferences use additional `raise.*` keys. My layout exposes separate layout deletion and progress reset. Clearing all site data also clears theme and shortcut choices.
+The app retains existing keys `raise.layout.v1`, `raise.prefs.v1`, and `raise.stats.v1`, plus `raise.history.v1` for weekly practice history. Metadata and UI preferences use additional `raise.*` keys. My layout exposes separate layout deletion and progress reset. Clearing all site data also clears theme and shortcut choices.
 
 Imports are validated before replacing the current layout. If storage is unavailable, a valid import can be used for the current session with an explicit notice. Bazecor exports may contain sensitive macro text; the app does not upload them, but local browser profiles are not an encrypted vault.
 
