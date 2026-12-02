@@ -11,8 +11,8 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: "DM Sans",Arial,sans-serif;
-  font-size: 15px;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -67,16 +67,17 @@ h2,
 h3,
 h4 {
   font-family: var(--heading);
+  font-weight: var(--weight-medium);
   line-height: 1.15;
-  letter-spacing: -.04em;
+  letter-spacing: var(--tracking-heading);
 }
 
 h2 {
-  font-size: clamp(27px,3.2vw,40px);
+  font-size: var(--text-2xl);
 }
 
 h3 {
-  font-size: 22px;
+  font-size: var(--text-xl);
 }
 
 p {
@@ -94,9 +95,9 @@ summary,
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 5px;
-  border-radius: 4px;
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-xs);
 }
 
 main:focus {
@@ -137,7 +138,7 @@ svg {
   background: var(--accent);
   color: var(--accent-ink);
   transform: translateY(-160%);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 .skip-link:focus {
@@ -159,7 +160,7 @@ svg {
 }
 
 .fine-print {
-  font-size: 12px;
+  font-size: var(--text-sm);
   line-height: 1.65;
   color: var(--muted);
 }
