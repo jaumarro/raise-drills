@@ -9,7 +9,7 @@ test.afterEach(() => { expect(errors).toEqual([]); });
 
 test('home renders the keyboard and all modes, with theme persistence', async ({page}) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', {level: 1})).toContainText('second nature');
+  await expect(page.getByRole('heading', {level: 1})).toContainText('Feeling slow on it is normal');
   await expect(page.locator('.hero-keyboard .key').first()).toBeVisible();
   await expect(page.locator('.drill-card')).toHaveCount(4);
   const theme = page.getByLabel('Color theme');
