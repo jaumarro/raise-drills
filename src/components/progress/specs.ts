@@ -4,6 +4,9 @@ import { HIDE_BADGE, siteStyles, type Colors } from './chart-theme';
 import { DRILLS, type Speedup } from './drills';
 import { kit } from './kit';
 
+// Values are already 0 to 100, so a unit label rather than a percent format that would multiply them.
+const PERCENT = { type: 'unit', label: '%' } as const;
+
 export function speedData(rows: Speedup[]): Data {
   return {
     columns: [{ key: 'weekStart', label: 'Week of' }, { key: 'drill', label: 'Drill' }, { key: 'speedup', label: 'Times faster than week 1', valueFormat: { type: 'unit', label: '×', side: 'before' } }],
@@ -36,7 +39,7 @@ export function accuracyData(rows: DrillAccuracy[]): Data {
   const ends = [{ week: FIRST_WEEK, weekStart: weeks[0] }, { week: lastWeek, weekStart: weeks.at(-1) }];
   const label = (id: string) => DRILLS.find(drill => drill.id === id)?.label ?? id;
   return {
-    columns: [{ key: 'drill', label: 'Drill' }, { key: 'week', label: 'Week' }, { key: 'accuracy', label: 'Accuracy %' }],
+    columns: [{ key: 'drill', label: 'Drill' }, { key: 'week', label: 'Week' }, { key: 'accuracy', label: 'Accuracy', valueFormat: PERCENT }],
     rows: ends.flatMap(({ week, weekStart }) =>
       rows.filter(row => row.weekStart === weekStart).map(row => ({ drill: label(row.drill), week, accuracy: row.accuracy }))
     ),
@@ -71,7 +74,7 @@ export const tileKey = (key: string) => (key === '-' ? '‐' : key);
 
 export function keyErrorData(rows: KeyErrors[]): Data {
   return {
-    columns: [{ key: 'key', label: 'Key' }, { key: 'layer', label: 'Layer' }, { key: 'errorRate', label: 'Error rate %' }],
+    columns: [{ key: 'key', label: 'Key' }, { key: 'layer', label: 'Layer' }, { key: 'errorRate', label: 'Error rate', valueFormat: PERCENT }],
     rows: rows.map(({ key, layer, errorRate }) => ({ key: tileKey(key), layer, errorRate })),
   };
 }
