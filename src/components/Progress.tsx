@@ -1,10 +1,20 @@
-import type { ReactNode } from 'react';
-import type { DrillAccuracy, KeyErrors, Mastery, ProgressSample } from '../adapters/mock-progress';
-import { DRILLS, drillSpeedups, type Speedup } from './progress/drills';
+'use client';
+
+import { useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import Link from 'next/link';
+import type { ProgressSample } from '../adapters/mock-progress';
+import { readHistory, subscribeHistory } from '../adapters/browser-history';
+import { accuracyRows, keyErrorRows, masteryRows, pickResolution, speedRows, type History, type Resolution } from '../core/domain/history.mjs';
+import {
+  accuracyEnds, accuracyTakeaway, comparableSpeedups, keyErrorTakeaway, layerName, masteryTakeaway, nextPeriod, practisedPeriods,
+  progressState, speedTakeaway, type AccuracyEnds,
+} from '../core/domain/progress.mjs';
+import { useLayout } from './LayoutProvider';
+import { DRILLS, PERIOD_HEADING, drillSpeedups, drillsIn, periodLabel, type Speedup } from './progress/drills';
 import { AccuracyChart, KeyErrorChart, MasteryChart, SpeedChart } from './progress/ProgressCharts';
 import './layout-flow.css';
 
-type FigureProps = { question: string; takeaway: string; chart: ReactNode; table: ReactNode };
+type FigureProps = { question: string; takeaway: string; chart?: ReactNode; table?: ReactNode };
 
 function ProgressFigure({ question, takeaway, chart, table }: FigureProps) {
   return (
@@ -16,61 +26,15 @@ function ProgressFigure({ question, takeaway, chart, table }: FigureProps) {
         </figcaption>
         {chart}
       </figure>
-      <details className="progress-data">
-        <summary>Show the numbers</summary>
-        {table}
-      </details>
+      {table && (
+        <details className="progress-data">
+          <summary>Show the numbers</summary>
+          {table}
+        </details>
+      )}
     </section>
   );
 }
-
-const times = (speedup: number) => `${speedup.toFixed(1)}×`;
-
-function latestSpeedups(rows: Speedup[]): Speedup[] {
-  const lastWeek = rows.map(row => row.weekStart).sort().at(-1);
-  return rows.filter(row => row.weekStart === lastWeek).sort((a, b) => b.speedup - a.speedup);
-}
-
-function speedTakeaway(rows: Speedup[]): string {
-  const latest = latestSpeedups(rows);
-  const fastest = latest[0];
-  const slowest = latest[latest.length - 1];
-  return `Every drill is faster than in week 1. ${fastest.label} gained most at ${times(fastest.speedup)}, ${slowest.label} least at ${times(slowest.speedup)}.`;
-}
-
-function speedTable(rows: Speedup[]): ReactNode[][] {
-  const weeks = [...new Set(rows.map(row => row.weekStart))].sort();
-  const cell = (drill: string, week: string) => rows.find(row => row.drill === drill && row.weekStart === week)?.speedup;
-  return weeks.map((week, index) => [weekLabel(index), ...DRILLS.map(drill => times(cell(drill.id, week) ?? 0))]);
-}
-
-function accuracyEnds(rows: DrillAccuracy[]) {
-  const weeks = [...new Set(rows.map(row => row.weekStart))].sort();
-  const at = (drill: string, week: string | undefined) => rows.find(row => row.drill === drill && row.weekStart === week)?.accuracy ?? 0;
-  return DRILLS.map(drill => ({ ...drill, first: at(drill.id, weeks[0]), last: at(drill.id, weeks.at(-1)) }));
-}
-
-function accuracyTakeaway(rows: DrillAccuracy[]): string {
-  const ends = accuracyEnds(rows);
-  const biggest = [...ends].sort((a, b) => b.last - b.first - (a.last - a.first))[0];
-  return `Every drill misses less than in week 1. ${biggest.label} gained most, from ${biggest.first}% to ${biggest.last}%.`;
-}
-
-function keyErrorTakeaway(rows: KeyErrors[]): string {
-  const worstFirst = [...rows].sort((a, b) => b.errorRate - a.errorRate);
-  const layer = worstFirst[0].layer;
-  const keys = worstFirst.filter(row => row.layer === layer).slice(0, 3).map(row => row.key).join(' ');
-  const oneIn = Math.round(100 / worstFirst[0].errorRate);
-  return `Misses cluster on layer ${layer.replace('L', '')}: ${keys} still miss about one press in ${oneIn}. Drill those next.`;
-}
-
-function masteryTakeaway(rows: Mastery[]): string {
-  const last = rows[rows.length - 1];
-  const total = last.new + last.learning + last.mastered;
-  return `${last.mastered} of ${total} keys mastered after ${rows.length} weeks, ${last.new} still new.`;
-}
-
-const weekLabel = (index: number) => `Week ${index + 1}`;
 
 function Table({ caption, head, rows }: { caption: string; head: string[]; rows: ReactNode[][] }) {
   return (
@@ -86,44 +50,166 @@ function Table({ caption, head, rows }: { caption: string; head: string[]; rows:
   );
 }
 
-export function Progress({ sample }: { sample: ProgressSample }) {
-  const { speed, accuracy, mastery, keyErrors } = sample;
-  const speedups = drillSpeedups(speed);
+const times = (speedup: number) => `${speedup.toFixed(1)}×`;
+const signed = (change: number) => (change > 0 ? `+${change.toFixed(1)}` : change.toFixed(1));
+
+function speedTable(rows: Speedup[], period: Resolution): ReactNode[][] {
+  const starts = [...new Set(rows.map(row => row.weekStart))].sort();
+  const drills = drillsIn(rows);
+  const cell = (drill: string, start: string) => rows.find(row => row.drill === drill && row.weekStart === start)?.speedup;
+  return starts.map(start => [periodLabel(start, period), ...drills.map(drill => {
+    const speedup = cell(drill.id, start);
+    return speedup === undefined ? '' : times(speedup);
+  })]);
+}
+
+function accuracyTableRow(end: AccuracyEnds): ReactNode[] {
+  if (end.first === null) return [end.label, 'Not yet', `${end.last}%`, ''];
+  return [end.label, `${end.first}%`, `${end.last}%`, signed(end.last - end.first)];
+}
+
+type Rows = Omit<ProgressSample, 'speed' | 'accuracy'> & { speedups: Speedup[]; accuracy: AccuracyEnds[]; period: Resolution };
+
+function rowsFrom(sample: ProgressSample, period: Resolution): Rows {
+  return { ...sample, speedups: drillSpeedups(sample.speed), accuracy: accuracyEnds(sample.accuracy, DRILLS), period };
+}
+
+function rowsFromHistory(history: History): Rows {
+  const period = pickResolution(history);
+  const sample = { speed: speedRows(history, period), accuracy: accuracyRows(history, period), mastery: masteryRows(history, period), keyErrors: keyErrorRows(history) };
+  return rowsFrom(sample, period);
+}
+
+function SpeedFigure({ speedups, period, firstPeriod }: { speedups: Speedup[]; period: Resolution; firstPeriod: boolean }) {
+  const takeaway = speedTakeaway(speedups, period);
+  if (!takeaway) {
+    const note = firstPeriod ? `Your trend starts ${nextPeriod(period)}.` : `Your trend starts once you practise a drill in a second ${period}.`;
+    return <ProgressFigure question="Am I getting faster?" takeaway={note} />;
+  }
+  const head = [PERIOD_HEADING[period], ...drillsIn(speedups).map(drill => drill.label)];
+  return (
+    <ProgressFigure
+      question="Am I getting faster?"
+      takeaway={takeaway}
+      chart={<SpeedChart rows={comparableSpeedups(speedups)} period={period} />}
+      table={<Table caption={`Times faster than each drill's first ${period}, from the median time per item`} head={head} rows={speedTable(speedups, period)} />}
+    />
+  );
+}
+
+function AccuracyFigure({ ends, period }: { ends: AccuracyEnds[]; period: Resolution }) {
+  const takeaway = accuracyTakeaway(ends, period);
+  if (!takeaway) return <ProgressFigure question="Am I making fewer mistakes?" takeaway="Accuracy appears after you finish a drill." />;
+  const head = ['Drill', `First ${period}`, `Latest ${period}`, 'Change'];
+  return (
+    <ProgressFigure
+      question="Am I making fewer mistakes?"
+      takeaway={takeaway}
+      chart={<AccuracyChart ends={ends} />}
+      table={<Table caption={`Accuracy per drill, its first ${period} against its latest`} head={head} rows={ends.map(accuracyTableRow)} />}
+    />
+  );
+}
+
+function KeyErrorFigure({ rows }: { rows: Rows['keyErrors'] }) {
+  const takeaway = keyErrorTakeaway(rows);
+  if (!takeaway) return <ProgressFigure question="Where do I still fail?" takeaway="The keys drill shows which keys you miss." />;
+  const worstFirst = [...rows].sort((a, b) => b.errorRate - a.errorRate);
+  return (
+    <ProgressFigure
+      question="Where do I still fail?"
+      takeaway={takeaway}
+      chart={<KeyErrorChart rows={rows} />}
+      table={<Table caption="Errors per key and layer over the last two weeks, worst first" head={['Key', 'Layer', 'Presses', 'Errors', 'Error rate']} rows={worstFirst.map(row => [<kbd key="key">{row.key}</kbd>, layerName(row.layer), row.presses, row.errors, `${row.errorRate}%`])} />}
+    />
+  );
+}
+
+function MasteryFigure({ rows, period }: { rows: Rows['mastery']; period: Resolution }) {
+  const takeaway = masteryTakeaway(rows, period);
+  if (!takeaway) return <ProgressFigure question="How much of my layout have I mastered?" takeaway="Mastery appears after a keys drill session." />;
+  const tableRows = rows.map(row => [periodLabel(row.weekStart, period), row.new, row.learning, row.mastered]);
+  return (
+    <ProgressFigure
+      question="How much of my layout have I mastered?"
+      takeaway={takeaway}
+      chart={<MasteryChart rows={rows} period={period} />}
+      table={<Table caption="Drillable keys by state" head={[PERIOD_HEADING[period], 'New', 'Learning', 'Mastered']} rows={tableRows} />}
+    />
+  );
+}
+
+function ProgressCharts({ rows, firstPeriod }: { rows: Rows; firstPeriod: boolean }) {
+  return (
+    <>
+      <SpeedFigure speedups={rows.speedups} period={rows.period} firstPeriod={firstPeriod} />
+      <AccuracyFigure ends={rows.accuracy} period={rows.period} />
+      <div className="progress-pair">
+        <KeyErrorFigure rows={rows.keyErrors} />
+        <MasteryFigure rows={rows.mastery} period={rows.period} />
+      </div>
+    </>
+  );
+}
+
+const LEDE: Record<Resolution, string> = {
+  day: 'Day by day, from the drills you finished in this browser.',
+  week: 'Week by week, from the drills you finished in this browser.',
+  month: 'Month by month, from the drills you finished in this browser.',
+};
+
+function PageHeader({ eyebrow, lede }: { eyebrow?: string; lede: string }) {
+  return (
+    <header className="layout-page-header">
+      <div>
+        {eyebrow && <p className="eyebrow accent">{eyebrow}</p>}
+        <h1 className="page-title">Your progress</h1>
+        <p>{lede}</p>
+      </div>
+    </header>
+  );
+}
+
+function Prompt({ title, lede, href, action }: { title: string; lede: string; href: string; action: string }) {
+  return (
+    <section className="layout-onboarding" aria-labelledby="progress-prompt-title">
+      <h1 className="page-title" id="progress-prompt-title">{title}</h1>
+      <p className="layout-lede">{lede}</p>
+      <Link href={href} className="button primary">{action}</Link>
+    </section>
+  );
+}
+
+const serverHistory = () => null;
+
+export function Progress({ sample }: { sample?: ProgressSample }) {
+  const { record, ready } = useLayout();
+  const history = useSyncExternalStore(subscribeHistory, readHistory, serverHistory);
+  const sampleRows = useMemo(() => (sample ? rowsFrom(sample, 'week') : null), [sample]);
+  const historyRows = useMemo(() => (history ? rowsFromHistory(history) : null), [history]);
+
+  if (sampleRows) {
+    return (
+      <div className="layout-page progress-page">
+        <PageHeader eyebrow="Sample data" lede="Made-up results, to preview this page without practising. Only in development." />
+        <ProgressCharts rows={sampleRows} firstPeriod={false} />
+      </div>
+    );
+  }
+
+  if (!ready || !history || !historyRows) return <div className="layout-loading" role="status">Loading your progress…</div>;
+
+  const state = progressState({ hasLayout: record !== null, periods: practisedPeriods(history, historyRows.period) });
+  if (state === 'no-layout') {
+    return <Prompt title="Load your layout first" lede="Drills, and the progress they record, follow your Bazecor layout." href="/layout" action="Load your layout" />;
+  }
+  if (state === 'empty') {
+    return <Prompt title="No practice yet" lede="Your charts appear here after your first session." href="/practice/keys" action="Start the keys drill" />;
+  }
   return (
     <div className="layout-page progress-page">
-      <header className="layout-page-header">
-        <div>
-          <p className="eyebrow accent">Sample data</p>
-          <h1 className="page-title">Your progress</h1>
-          <p>Eight weeks of made-up results, to shape this page before it reads your own.</p>
-        </div>
-      </header>
-      <ProgressFigure
-        question="Am I getting faster?"
-        takeaway={speedTakeaway(speedups)}
-        chart={<SpeedChart rows={speedups} />}
-        table={<Table caption="Times faster than week 1, from the median time per item" head={['Week', ...DRILLS.map(drill => drill.label)]} rows={speedTable(speedups)} />}
-      />
-      <ProgressFigure
-        question="Am I making fewer mistakes?"
-        takeaway={accuracyTakeaway(accuracy)}
-        chart={<AccuracyChart rows={accuracy} />}
-        table={<Table caption="Accuracy per drill, first week against last" head={['Drill', 'Week 1', 'Now', 'Change']} rows={accuracyEnds(accuracy).map(row => [row.label, `${row.first}%`, `${row.last}%`, `+${(row.last - row.first).toFixed(1)}`])} />}
-      />
-      <div className="progress-pair">
-        <ProgressFigure
-          question="Where do I still fail?"
-          takeaway={keyErrorTakeaway(keyErrors)}
-          chart={<KeyErrorChart rows={keyErrors} />}
-          table={<Table caption="Errors per key and layer, worst first" head={['Key', 'Layer', 'Presses', 'Errors', 'Error rate']} rows={[...keyErrors].sort((a, b) => b.errorRate - a.errorRate).map(row => [<kbd key="key">{row.key}</kbd>, row.layer, row.presses, row.errors, `${row.errorRate}%`])} />}
-        />
-        <ProgressFigure
-          question="How much of my layout have I mastered?"
-          takeaway={masteryTakeaway(mastery)}
-          chart={<MasteryChart rows={mastery} />}
-          table={<Table caption="Drillable keys by state" head={['Week', 'New', 'Learning', 'Mastered']} rows={mastery.map((row, index) => [weekLabel(index), row.new, row.learning, row.mastered])} />}
-        />
-      </div>
+      <PageHeader lede={LEDE[historyRows.period]} />
+      <ProgressCharts rows={historyRows} firstPeriod={state === 'first-period'} />
     </div>
   );
 }
