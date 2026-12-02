@@ -2,6 +2,7 @@
 
 import { useMemo, useSyncExternalStore, type ReactNode } from 'react';
 import Link from 'next/link';
+import { ArrowRight, Check } from 'lucide-react';
 import type { ProgressSample } from '../adapters/mock-progress';
 import { readHistory, subscribeHistory } from '../adapters/browser-history';
 import { accuracyRows, keyErrorRows, masteryRows, pickResolution, speedRows, type History, type Resolution } from '../core/domain/history.mjs';
@@ -170,13 +171,83 @@ function PageHeader({ eyebrow, lede }: { eyebrow?: string; lede: string }) {
   );
 }
 
-function Prompt({ title, lede, href, action }: { title: string; lede: string; href: string; action: string }) {
+const START_STEPS = [
+  { title: 'Load your layout', detail: 'Drills use your layers, symbols and thumb keys.' },
+  { title: 'Finish one drill', detail: 'That first day becomes your baseline.' },
+  { title: 'Practise on another day', detail: 'Your trend appears from the second day on.' },
+];
+
+type StartStep = 0 | 1;
+
+const START_COPY: Record<StartStep, { lede: string; href: string; action: string; alt: { href: string; label: string } }> = {
+  0: {
+    lede: 'Load your Bazecor layout and every drill you finish shows up here, measured against your own first day.',
+    href: '/layout',
+    action: 'Load your layout',
+    alt: { href: '/practice/keys', label: 'Try the stock layout' },
+  },
+  1: {
+    lede: 'Finish a short keys drill and your first point lands here. Every chart then compares you with that day, not with anyone else.',
+    href: '/practice/keys',
+    action: 'Start the keys drill',
+    alt: { href: '/#drills', label: 'Pick another drill' },
+  },
+};
+
+function stepState(index: number, current: StartStep) {
+  if (index < current) return 'done';
+  if (index === current) return 'current';
+  return 'next';
+}
+
+function ProgressStart({ current }: { current: StartStep }) {
+  const copy = START_COPY[current];
   return (
-    <section className="layout-onboarding" aria-labelledby="progress-prompt-title">
-      <h1 className="page-title" id="progress-prompt-title">{title}</h1>
-      <p className="layout-lede">{lede}</p>
-      <Link href={href} className="button primary">{action}</Link>
+    <section className="progress-start" aria-labelledby="progress-start-title">
+      <div className="progress-start-copy">
+        <p className="eyebrow accent">Your progress</p>
+        <h1 className="page-title" id="progress-start-title">It starts with one drill.</h1>
+        <p className="layout-lede">{copy.lede}</p>
+        <ol className="progress-start-steps">
+          {START_STEPS.map((step, index) => {
+            const state = stepState(index, current);
+            return (
+              <li key={step.title} className={`is-${state}`} aria-current={state === 'current' ? 'step' : undefined}>
+                <span className="progress-start-mark" aria-hidden="true">{state === 'done' ? <Check size={15} /> : index + 1}</span>
+                <div>
+                  <h2>{step.title}</h2>
+                  <p>{step.detail}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="progress-start-actions">
+          <Link href={copy.href} className="button primary">{copy.action} <ArrowRight size={18} aria-hidden="true" /></Link>
+          <Link href={copy.alt.href} className="text-link">{copy.alt.label}</Link>
+        </div>
+      </div>
+      <GhostChart />
     </section>
+  );
+}
+
+function GhostChart() {
+  return (
+    <figure className="progress-ghost" aria-hidden="true">
+      <figcaption>Times faster than your first day</figcaption>
+      <svg viewBox="0 0 360 220" preserveAspectRatio="none">
+        {[40, 95, 150, 205].map(y => <line key={y} className="progress-ghost-grid" x1="0" x2="360" y1={y} y2={y} />)}
+        <path className="progress-ghost-wash" d="M24 180 C 90 172, 130 140, 190 118 S 300 62, 340 48 L 340 205 L 24 205 Z" />
+        <path className="progress-ghost-line" d="M24 180 C 90 172, 130 140, 190 118 S 300 62, 340 48" />
+        <circle className="progress-ghost-pulse" cx="24" cy="180" r="14" />
+        <circle className="progress-ghost-dot" cx="24" cy="180" r="6" />
+      </svg>
+      <div className="progress-ghost-labels">
+        <span className="progress-ghost-today">Day 1 · your baseline</span>
+        <span>Every day after</span>
+      </div>
+    </figure>
   );
 }
 
@@ -200,12 +271,8 @@ export function Progress({ sample }: { sample?: ProgressSample }) {
   if (!ready || !history || !historyRows) return <div className="layout-loading" role="status">Loading your progress…</div>;
 
   const state = progressState({ hasLayout: record !== null, periods: practisedPeriods(history, historyRows.period) });
-  if (state === 'no-layout') {
-    return <Prompt title="Load your layout first" lede="Drills, and the progress they record, follow your Bazecor layout." href="/layout" action="Load your layout" />;
-  }
-  if (state === 'empty') {
-    return <Prompt title="No practice yet" lede="Your charts appear here after your first session." href="/practice/keys" action="Start the keys drill" />;
-  }
+  if (state === 'no-layout') return <ProgressStart current={0} />;
+  if (state === 'empty') return <ProgressStart current={1} />;
   return (
     <div className="layout-page progress-page">
       <PageHeader lede={LEDE[historyRows.period]} />
