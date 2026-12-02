@@ -13,6 +13,7 @@ const shortcuts = [
   ["4", "Navigate", "/practice/nav"],
   ["5", "Chords", "/practice/chords"],
   ["L", "My layout", "/layout"],
+  ["P", "My progress", "/progress"],
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -50,6 +51,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>Home</Link>
           <Link href="/#drills" aria-current={isPractice ? "page" : undefined}>Practice</Link>
           <Link href="/layout" aria-current={pathname === "/layout" ? "page" : undefined}>My layout <kbd>L</kbd></Link>
+          <Link href="/progress" aria-current={pathname === "/progress" ? "page" : undefined}>My progress <kbd>P</kbd></Link>
         </nav>
         <div className="header-actions">
           <ThemeControl />

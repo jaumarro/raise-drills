@@ -206,3 +206,48 @@
 @media (prefers-reduced-motion: reduce) {
   .layout-dropzone { transition: none; }
 }
+
+.progress-section {
+  margin-bottom: 32px;
+  overflow-x: auto;
+  border: 1px solid var(--layout-border);
+  border-radius: 20px;
+  background: var(--layout-panel);
+}
+
+.progress-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-table caption {
+  padding: 20px 20px 8px;
+  color: var(--layout-muted);
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.progress-table :is(th, td) {
+  padding: 10px 20px;
+  border-top: 1px solid var(--layout-border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.progress-table :is(thead th, tbody th) {
+  font-weight: 600;
+}
+
+.progress-table :is(th:first-child, td:first-child) {
+  text-align: left;
+}
+
+.progress-table kbd {
+  font-size: 0.95rem;
+}
+
+.progress-table small {
+  margin-left: 6px;
+  color: var(--layout-muted);
+}
