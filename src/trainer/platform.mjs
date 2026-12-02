@@ -17,7 +17,7 @@ function canonical(step) {
 // Chords the browser or the OS acts on before the page can cancel them.
 const PC_RESERVED = ['⌃N', '⌃⇧N', '⌃T', '⌃⇧T', '⌃W', '⌃⇧W', '⌃Tab', '⌃⇧Tab', '⌃PgUp', '⌃PgDn', '⌥F4', '⌃⇧Esc'];
 const RESERVED = {
-  mac: ['⌘N', '⌘⇧N', '⌘T', '⌘⇧T', '⌘W', '⌘⇧W', '⌘Q', '⌘H', '⌘M', '⌘Tab', '⌘Space', '⌃↑', '⌃↓', '⌃←', '⌃→'],
+  mac: ['⌘N', '⌘⇧N', '⌘T', '⌘⇧T', '⌘W', '⌘⇧W', '⌘Q', '⌘H', '⌘M', '⌘L', '⌘Tab', '⌘Space', '⌃↑', '⌃↓', '⌃←', '⌃→'],
   windows: PC_RESERVED,
   linux: [...PC_RESERVED, '⌃⌥L', '⌃⌥T', '⌃⌥↑', '⌃⌥↓', '⌃⌥←', '⌃⌥→'],
 };

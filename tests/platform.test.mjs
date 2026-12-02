@@ -35,6 +35,11 @@ test('Windows and Linux never ask for the Command key and drop Ctrl+W', () => {
   assert.ok(chordsFor('mac').some(([, desc]) => desc === 'Delete word back'));
 });
 
+test('macOS leaves out Command+L, which the browser keeps for its address bar', () => {
+  assert.equal(chordsFor('mac').some(([, desc]) => desc === 'Go to line'), false);
+  assert.ok(chordsFor('windows').some(([, desc]) => desc === 'Go to line'));
+});
+
 test('every action is prompted with one chord per platform', () => {
   for (const platform of PLATFORMS) {
     const ids = chordsFor(platform).map(([group, desc]) => group + ':' + desc);
