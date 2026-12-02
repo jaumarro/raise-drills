@@ -209,26 +209,60 @@
 
 .progress-section {
   margin-bottom: 32px;
-  overflow-x: auto;
-  border: 1px solid var(--layout-border);
+  border: 1px solid var(--line);
   border-radius: 20px;
-  background: var(--layout-panel);
+  background: var(--surface);
 }
 
 .progress-chart {
+  container-type: inline-size;
   margin: 0;
-  padding: 20px;
+  padding: 24px 24px 12px;
 }
 
 .progress-chart figcaption {
-  margin-bottom: 8px;
-  color: var(--layout-muted);
-  font-size: 0.9rem;
+  margin-bottom: 12px;
+}
+
+.progress-chart h2 {
+  margin: 0 0 6px;
+  font-family: var(--heading);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-medium);
+  letter-spacing: -0.02em;
+}
+
+.progress-chart figcaption p {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--muted);
 }
 
 .progress-chart-plot {
-  aspect-ratio: 8 / 3;
-  min-height: 280px;
+  /* 8:3, from the figure's width: aspect-ratio with a min-height widens the box past a phone screen. */
+  height: max(300px, 37.5cqi);
+}
+
+.progress-data {
+  overflow-x: auto;
+  border-top: 1px solid var(--line);
+}
+
+.progress-data summary {
+  padding: 14px 24px;
+  color: var(--muted);
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+
+.progress-data summary:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 560px) {
+  .progress-chart { padding: 20px 12px 8px; }
+  .progress-chart figcaption { padding-inline: 4px; }
+  .progress-data summary { padding-inline: 16px; }
 }
 
 .progress-table {
@@ -239,14 +273,14 @@
 
 .progress-table caption {
   padding: 20px 20px 8px;
-  color: var(--layout-muted);
+  color: var(--muted);
   font-size: 0.9rem;
   text-align: left;
 }
 
 .progress-table :is(th, td) {
   padding: 10px 20px;
-  border-top: 1px solid var(--layout-border);
+  border-top: 1px solid var(--line);
   text-align: right;
   white-space: nowrap;
 }
@@ -265,5 +299,5 @@
 
 .progress-table small {
   margin-left: 6px;
-  color: var(--layout-muted);
+  color: var(--muted);
 }
