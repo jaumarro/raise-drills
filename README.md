@@ -2,6 +2,8 @@
 
 A keyboard-first learning studio for Dygma Raise 2 (ISO and ANSI). Import a Bazecor JSON backup, explore your layers, and practice Keys, Code, Navigate, and Chords. Exports and progress stay in browser storage. Dark, light, and system themes are supported.
 
+Try it at **[raise-drills.vercel.app](https://raise-drills.vercel.app)**. No account or install needed.
+
 Raise Drills is an independent project. It is not affiliated with, endorsed by, or supported by Dygma. Dygma, Raise, Defy, and Bazecor are trademarks of their respective owners.
 
 ## Run locally
