@@ -1,4 +1,5 @@
 import { parseExport, validateExport } from '../core/domain/layout.mjs';
+import { HISTORY_KEY } from '../core/domain/history.mjs';
 
 export const LAYOUT_KEY = 'raise.layout.v1';
 export const META_KEY = 'raise.layout.meta.v1';
@@ -131,5 +132,7 @@ export function removeCorruptLayout() {
 }
 
 export function clearPracticeProgress() {
-  browserStorage().removeItem(STATS_KEY);
+  const storage = browserStorage();
+  storage.removeItem(STATS_KEY);
+  storage.removeItem(HISTORY_KEY);
 }
