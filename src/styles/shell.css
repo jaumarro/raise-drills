@@ -1,28 +1,28 @@
 .site-header {
-  height: 85px;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 44px;
+  position: relative;
+  z-index: 5;
   display: flex;
   align-items: center;
   gap: 36px;
+  max-width: 1280px;
+  height: 85px;
+  margin: 0 auto;
   border-bottom: 1px solid var(--line);
-  position: relative;
-  z-index: 5;
+  padding: 0 44px;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 11px;
-  letter-spacing: -1px;
   font-family: var(--heading);
   font-size: 23px;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
+  letter-spacing: -1px;
 }
 
 .brand-light {
-  font-weight: 400;
+  font-weight: var(--weight-regular);
 }
 
 .brand-dot {
@@ -42,8 +42,8 @@
   display: block;
   width: 6px;
   height: 20px;
-  background: var(--accent);
   border-radius: 2px;
+  background: var(--accent);
 }
 
 .brand-symbol i:nth-child(2) {
@@ -59,17 +59,18 @@
   align-items: center;
   gap: 30px;
   margin: auto;
-  font-size: 12px;
-  font-weight: 500;
   color: var(--muted);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
 }
 
 .primary-nav a {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  position: relative;
+  gap: var(--space-2);
   padding: 29px 0;
+  transition: color var(--duration-fast) var(--ease);
 }
 
 .primary-nav a:hover,
@@ -80,9 +81,9 @@
 .primary-nav a[aria-current="page"]:after {
   content: "";
   position: absolute;
+  right: 0;
   bottom: -1px;
   left: 0;
-  right: 0;
   height: 2px;
   background: var(--accent);
 }
@@ -90,28 +91,29 @@
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .theme-control {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--muted);
-  font-size: 11px;
+  height: var(--control-sm);
   border: 1px solid var(--line);
-  border-radius: 6px;
-  height: 35px;
-  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-2);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--text-sm);
 }
 
 .theme-control select {
-  font-size: 11px;
-  color: var(--ink);
-  border: 0;
-  background: transparent;
   max-width: 76px;
+  border: 0;
   padding: 5px 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-sm);
 }
 
 .theme-control select option {
@@ -119,50 +121,50 @@
 }
 
 .shortcut-trigger kbd {
-  border: none;
-  padding: 0;
   min-width: 8px;
   height: auto;
+  border: none;
+  padding: 0;
   background: none;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .site-footer {
   max-width: 1192px;
   margin: 0 auto;
   border-top: 1px solid var(--line);
-  padding: 34px 0 23px;
+  padding: var(--space-8) 0 var(--space-6);
 }
 
 .footer-top {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 25px;
+  justify-content: space-between;
+  gap: var(--space-6);
 }
 
 .footer-brand {
   font-family: var(--heading);
-  font-size: 16px;
-  letter-spacing: -.03em;
+  font-size: var(--text-lg);
+  letter-spacing: -0.03em;
 }
 
 .footer-top p {
-  font-size: 10px;
-  margin-top: 5px;
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
 }
 
 .author-link {
-  font-size: 10px;
-  color: var(--muted);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-sm);
 }
 
 .author-link strong {
   color: var(--ink);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 
 .author-link:hover strong {
@@ -171,20 +173,20 @@
 
 .footer-bottom {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: 18px;
-  border-top: 1px solid var(--line);
-  padding-top: 20px;
   margin-top: 28px;
-  font-size: 9px;
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-5);
   color: var(--muted);
+  font-size: var(--text-xs);
 }
 
 .footer-bottom nav {
   display: flex;
-  gap: 21px;
   flex-wrap: wrap;
+  gap: var(--space-5);
 }
 
 .footer-bottom nav a:hover {
@@ -200,42 +202,42 @@
 }
 
 .footer-local .status-dot {
-  height: 4px;
   width: 4px;
+  height: 4px;
 }
 
 .shortcut-dialog {
-  max-width: 470px;
   width: calc(100% - 32px);
+  max-width: 470px;
   border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 27px;
+  border-radius: var(--radius-lg);
+  padding: 28px;
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 30px 100px #0006;
+  box-shadow: var(--shadow-dialog);
 }
 
 .shortcut-dialog::backdrop {
-  background: #050912b8;
+  background: var(--backdrop);
   backdrop-filter: blur(7px);
 }
 
 .dialog-heading {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  justify-content: space-between;
+  gap: var(--space-4);
   margin-bottom: 18px;
 }
 
 .shortcut-dialog h2 {
+  margin-bottom: 14px;
   font-size: 28px;
   line-height: 1.2;
-  margin-bottom: 14px;
 }
 
-.shortcut-dialog>p {
-  font-size: 13px;
+.shortcut-dialog > p {
+  font-size: var(--text-md);
   line-height: 1.7;
 }
 
@@ -243,25 +245,20 @@
   margin: 22px 0;
 }
 
-.shortcut-list>div {
+.shortcut-list > div {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 9px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 13px;
+  padding: 9px 0;
+  font-size: var(--text-md);
 }
 
 .shortcut-toggle {
-  font-size: 12px;
   display: flex;
   align-items: center;
   gap: 9px;
-}
-
-.shortcut-dialog .fine-print {
-  margin-top: 15px;
-  font-size: 11px;
+  font-size: var(--text-sm);
 }
 
 .shortcut-toggle input {
@@ -269,11 +266,16 @@
   height: 16px;
 }
 
-@media (max-width:1100px) {
+.shortcut-dialog .fine-print {
+  margin-top: 15px;
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 1100px) {
   .site-header {
-    padding-left: 30px;
-    padding-right: 30px;
     gap: 22px;
+    padding-right: 30px;
+    padding-left: 30px;
   }
 
   .primary-nav {
@@ -281,19 +283,19 @@
   }
 
   .site-footer {
-    margin-left: 30px;
     margin-right: 30px;
+    margin-left: 30px;
   }
 }
 
-@media (max-width:850px) {
+@media (max-width: 850px) {
   .site-header {
+    flex-wrap: wrap;
+    gap: 14px;
     height: auto;
     min-height: 80px;
-    flex-wrap: wrap;
     padding-top: 18px;
     padding-bottom: 0;
-    gap: 14px;
   }
 
   .brand {
@@ -306,16 +308,23 @@
 
   .primary-nav {
     order: 3;
-    width: 100%;
     justify-content: center;
     gap: 35px;
+    width: 100%;
     border-top: 1px solid var(--line);
     padding: 0;
   }
 
   .primary-nav a {
-    padding: 12px 0;
-    font-size: 11px;
+    padding: var(--space-3) 0;
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+
+  .footer-top {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--space-5);
   }
 
   .footer-bottom {
@@ -324,39 +333,28 @@
 
   .footer-bottom nav {
     order: 3;
-    width: 100%;
     justify-content: space-between;
-  }
-
-  .footer-top {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 20px;
-  }
-
-  .footer-top p {
-    font-size: 11px;
-  }
-
-  .footer-bottom,
-  .author-link {
-    font-size: 10px;
+    width: 100%;
   }
 }
 
-@media (max-width:540px) {
+@media (max-width: 540px) {
   .site-header {
-    padding-left: 20px;
     padding-right: 20px;
-  }
-
-  .site-footer {
-    margin-left: 20px;
-    margin-right: 20px;
+    padding-left: 20px;
   }
 
   .header-actions {
     gap: 6px;
+  }
+
+  .primary-nav {
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .primary-nav kbd {
+    display: none;
   }
 
   .theme-control {
@@ -367,12 +365,12 @@
     max-width: 62px;
   }
 
-  .theme-control>svg {
+  .theme-control > svg {
     display: none;
   }
 
   .shortcut-trigger {
-    padding: 0 8px;
+    padding: 0 var(--space-2);
   }
 
   .shortcut-trigger kbd {
@@ -380,32 +378,20 @@
   }
 
   .site-footer {
-    padding-top: 24px;
-  }
-
-  .footer-brand {
-    font-size: 15px;
+    margin-right: 20px;
+    margin-left: 20px;
+    padding-top: var(--space-6);
   }
 
   .footer-bottom {
     gap: 15px;
-    margin-top: 21px;
-    padding-top: 17px;
-    font-size: 9px;
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
   }
 
   .footer-bottom nav {
-    gap: 13px;
     justify-content: flex-start;
-    font-size: 9px;
-  }
-
-  .footer-top p {
-    font-size: 10px;
-  }
-
-  .author-link {
-    font-size: 9px;
+    gap: var(--space-3) var(--space-4);
   }
 
   .shortcut-dialog {
