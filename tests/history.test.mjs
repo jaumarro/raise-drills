@@ -103,7 +103,7 @@ test('stored history survives a round trip and junk is dropped', () => {
   assert.deepEqual(sanitizeHistory(JSON.parse(JSON.stringify(history))), history);
 
   assert.deepEqual(sanitizeHistory(null), emptyHistory());
-  assert.deepEqual(sanitizeHistory({ days: { nope: {}, '2026-09-07': { drills: { bogus: {}, keys: { times: { 3: 2, 99: 1, x: 4 } } }, keys: { x: { key: 1 } } } } }), {
+  assert.deepEqual(sanitizeHistory({ days: { nope: {}, '2026-09-07': { drills: { bogus: {}, keys: { times: { 3: 2, 999: 1, x: 4 } } }, keys: { x: { key: 1 } } } } }), {
     days: { '2026-09-07': { drills: { keys: { done: 0, errors: 0, times: { 3: 2 } } }, keys: {}, mastery: null } },
   });
   const clamped = sanitizeHistory({ days: { '2026-09-07': { keys: { x: { key: 'A', layer: 'L1', presses: 2, errors: 9 } } } } });
