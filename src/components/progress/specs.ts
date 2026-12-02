@@ -6,7 +6,7 @@ import { kit } from './kit';
 
 export function speedData(rows: Speedup[]): Data {
   return {
-    columns: [{ key: 'weekStart', label: 'Week of' }, { key: 'drill', label: 'Drill' }, { key: 'speedup', label: 'Times faster than week 1' }],
+    columns: [{ key: 'weekStart', label: 'Week of' }, { key: 'drill', label: 'Drill' }, { key: 'speedup', label: 'Times faster than week 1', valueFormat: { type: 'unit', label: '×', side: 'before' } }],
     rows: rows.map(({ weekStart, label, speedup }) => ({ weekStart, drill: label, speedup })),
   };
 }
