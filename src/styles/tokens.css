@@ -60,6 +60,19 @@
   --duration-fast: 0.16s;
   --duration: 0.22s;
   --lift: translateY(-2px);
+
+  /* Page frame: header, footer and every page share these edges */
+  --page-max: 1280px;
+  --page-gutter: 44px;
+  --reading-measure: 760px;
+}
+
+@media (max-width: 1100px) {
+  :root { --page-gutter: 30px; }
+}
+
+@media (max-width: 540px) {
+  :root { --page-gutter: 20px; }
 }
 
 :root,
