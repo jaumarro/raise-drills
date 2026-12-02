@@ -168,7 +168,7 @@ export function LayoutManager() {
             </div>
             <div>
               <strong>Saved layout</strong>
-              <span>Remove the export and layout-specific calibration.</span>
+              <span>Remove the export and its layout-specific settings.</span>
               {confirming === 'delete' ? (
                 <div className="confirm-actions" role="group" aria-label="Confirm deleting saved layout">
                   <button className="button danger" type="button" onClick={() => { removeLayout(); setConfirming(null); }}>Delete layout</button>

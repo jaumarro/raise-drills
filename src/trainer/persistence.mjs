@@ -33,20 +33,6 @@ export function sanitizePrefs(value) {
       if (/^(Key[A-Z]|Digit[0-9]|Numpad[A-Za-z0-9]+|Minus|Equal|BracketLeft|BracketRight|Backslash|Semicolon|Quote|Backquote|Comma|Period|Slash|IntlBackslash)$/.test(code) && typeof glyph === 'string' && [...glyph].length === 1) clean.learned[code] = glyph;
     }
   }
-  if (record(value.thumbMap)) {
-    const map = {};
-    for (const side of ['left', 'right']) {
-      for (const row of ['top', 'bottom']) {
-        for (const position of ['outer', 'inner']) {
-          const slot = `${side}-${row}-${position}`;
-          const n = value.thumbMap[slot];
-          const positions = side === 'left' ? [67, 68, 69, 70] : [72, 73, 74, 75];
-          if (n === null || positions.includes(n)) map[slot] = n;
-        }
-      }
-    }
-    if (Object.keys(map).length) clean.thumbMap = map;
-  }
   return clean;
 }
 

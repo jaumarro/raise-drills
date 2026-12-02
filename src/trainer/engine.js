@@ -84,7 +84,6 @@ function noMods(){return {ctrl:false,alt:false,shift:false,meta:false};}
 function modsFromFlags(raw){return {ctrl:!!(raw&256),alt:!!(raw&512)||!!(raw&1024),shift:!!(raw&2048),meta:!!(raw&4096)};}
 function modsFromEvent(e){return {ctrl:e.ctrlKey,alt:e.altKey,shift:e.shiftKey,meta:e.metaKey};}
 function modString(m){return MOD_ORDER.filter(k=>m[k]).map(k=>MOD_GLYPH[k]).join('');}
-function hasMods(m){return MOD_ORDER.some(k=>m[k]);}
 
 function decodeKey(raw){
   if(raw===65535){return {kind:'transparent'};}
@@ -196,17 +195,17 @@ function keyLabel(layout,d){
 }
 
 /* Raise thumb cluster is a 2x2 per side: big and mid keys on top, mid and small below, small ones nearest the centre.
-   Which matrix slot sits under which cap is not in the export, so `pos` is a guess until "Calibrate thumbs" overrides it.
+   The matrix slot under each cap is fixed by the board's wiring and matches Bazecor's drawing of each model.
    Other boards fall back to a flat bottom row. */
 const RAISE_SLOTS=[
-  {slot:'left-top-outer',side:'left',row:'upper',pos:67,size:'big',mark:'•••',name:'left cluster, top outer (big key)'},
-  {slot:'left-top-inner',side:'left',row:'upper',pos:68,size:'mid',mark:'—',name:'left cluster, top inner'},
-  {slot:'left-bottom-outer',side:'left',row:'lower',pos:69,size:'mid',mark:'••',name:'left cluster, bottom outer'},
-  {slot:'left-bottom-inner',side:'left',row:'lower',pos:70,size:'small',mark:'•',name:'left cluster, bottom inner (small key)'},
-  {slot:'right-top-inner',side:'right',row:'upper',pos:74,size:'mid',mark:'—',name:'right cluster, top inner'},
-  {slot:'right-top-outer',side:'right',row:'upper',pos:75,size:'big',mark:'•••',name:'right cluster, top outer (big key)'},
-  {slot:'right-bottom-inner',side:'right',row:'lower',pos:72,size:'small',mark:'•',name:'right cluster, bottom inner (small key)'},
-  {slot:'right-bottom-outer',side:'right',row:'lower',pos:73,size:'mid',mark:'••',name:'right cluster, bottom outer'},
+  {slot:'left-top-outer',side:'left',row:'upper',pos:67,size:'big'},
+  {slot:'left-top-inner',side:'left',row:'upper',pos:68,size:'mid'},
+  {slot:'left-bottom-outer',side:'left',row:'lower',pos:69,size:'mid'},
+  {slot:'left-bottom-inner',side:'left',row:'lower',pos:70,size:'small'},
+  {slot:'right-top-inner',side:'right',row:'upper',pos:74,size:'mid'},
+  {slot:'right-top-outer',side:'right',row:'upper',pos:75,size:'big'},
+  {slot:'right-bottom-inner',side:'right',row:'lower',pos:72,size:'small'},
+  {slot:'right-bottom-outer',side:'right',row:'lower',pos:73,size:'mid'},
 ];
 const RAISE_MODS={left:[64,65,66],right:[76,77,78,79]};
 /* Raise 1 wires the lower thumb keys to 70/71 and has no 69; Raise 2 wires them to 69/70 and has no 71. */
@@ -216,8 +215,8 @@ function raiseGeneration(layout){ return /raise\s*2/i.test(layout.product+' '+la
 function thumbPositions(side){ return RAISE_THUMB_POS[raiseGeneration(layout)][side]; }
 function isRaise(layout){ return layout.matrix.rows===5&&layout.matrix.columns===16&&layout.matrix.left.length===5&&layout.matrix.left[4].length===8&&/raise/i.test(layout.product+' '+layout.name); }
 function sameOnAllLayers(layout,a,b){ return layout.layers.every(l=>JSON.stringify(l.keys[a])===JSON.stringify(l.keys[b])); }
-function slotPos(s){ const v=prefs.thumbMap?.[s.slot]; if(v!==undefined){return v;} return RAISE_LOWER_SLOT[raiseGeneration(layout)][s.slot]??s.pos; }
-function assignedThumbPos(){ return new Set(RAISE_SLOTS.map(slotPos).filter(p=>p!==null)); }
+function slotPos(s){ return RAISE_LOWER_SLOT[raiseGeneration(layout)][s.slot]??s.pos; }
+function assignedThumbPos(){ return new Set(RAISE_SLOTS.map(slotPos)); }
 function posAliases(layout,pos){
   if(!isRaise(layout)){return [pos];}
   const all=[...thumbPositions('left'),...thumbPositions('right')]; if(!all.includes(pos)){return [pos];}
@@ -271,14 +270,9 @@ function renderBoard(layout,L,marks){
       const p=Number(pos); if(unused(p)){return;}
       board.appendChild(place(makeKey(p),geom,rightSide.has(p)?'right':'left'));
     });
-    RAISE_SLOTS.forEach(s=>{
-      const p=slotPos(s); let el;
-      if(p===null){ el=document.createElement('div'); el.className='key ghost'; el.dataset.slot=s.slot; el.textContent='?'; el.title='Calibration found no key the page can see here'; }
-      else { el=makeKey(p,'',s.slot); }
-      board.appendChild(place(el,RAISE_SLOT_GEOM[s.slot],s.side));
-    });
+    RAISE_SLOTS.forEach(s=>board.appendChild(place(makeKey(slotPos(s),'',s.slot),RAISE_SLOT_GEOM[s.slot],s.side)));
     const assigned=assignedThumbPos();
-    for(const side of (prefs.thumbMap?[]:['left','right'])){
+    for(const side of ['left','right']){
       const spare=side==='left'?[7.1,5,0.75]:[9.9,5,0.75];
       thumbPositions(side).filter(p=>!assigned.has(p)&&!unused(p)&&posAliases(layout,p)[0]===p).forEach(p=>board.appendChild(place(makeKey(p),spare,side)));
     }
@@ -679,7 +673,7 @@ function readPrefs(){try{return sanitizePrefs(JSON.parse(localStorage.getItem(PR
 function ownsSavedPrefs(){try{return signature===layoutSignature(JSON.parse(localStorage.getItem('raise.layout.v1')||'null'));}catch{return false;}}
 const savedPrefs=readPrefs();
 const scopedPrefs=ownsSavedPrefs()?savedPrefs:(sessionLayoutPrefs.get(signature)??{});
-let prefs={langs:savedPrefs.langs??LANGS.map(l=>l[0]),os:savedPrefs.os??defaultLegend(),learned:scopedPrefs.learned??{},thumbMap:scopedPrefs.thumbMap,variant:scopedPrefs.variant};
+let prefs={langs:savedPrefs.langs??LANGS.map(l=>l[0]),os:savedPrefs.os??defaultLegend(),learned:scopedPrefs.learned??{},variant:scopedPrefs.variant};
 if(!Array.isArray(prefs.langs)){prefs.langs=LANGS.map(l=>l[0]);}
 if(prefs.os==='es'){prefs.os='es-ES';}
 if(prefs.os!=='us'&&!(prefs.os in LEGENDS)){prefs.os='us';}
@@ -693,7 +687,7 @@ element('variant').addEventListener('change',e=>{ prefs.variant=e.target.value; 
 element('oslayout').value=prefs.os;
 element('oslayout').addEventListener('change',e=>{ prefs.os=e.target.value; prefs.learned={}; savePrefs(); refresh(); focusPractice(); });
 function savePrefs(){
-  const scoped={learned:prefs.learned,thumbMap:prefs.thumbMap,variant:prefs.variant};
+  const scoped={learned:prefs.learned,variant:prefs.variant};
   sessionLayoutPrefs.set(signature,scoped);
   const merged={...readPrefs(),langs:prefs.langs,os:prefs.os,...(ownsSavedPrefs()?scoped:{})};
   try{localStorage.setItem(PREFS,JSON.stringify(merged));}catch{storageWarning();}
@@ -759,7 +753,6 @@ function positionsFor(code){
   return hits;
 }
 function trackDown(e){
-  if(mode==='calib'){return;}
   const hits=positionsFor(e.code); if(!hits.length){return;}
   downAt.set(e.code,performance.now());
   let chosen=hits.filter(h=>h.layer===showLayer);
@@ -772,7 +765,7 @@ function trackDown(e){
   down.set(e.code,chosen.map(h=>h.pos)); applyDown(); updateLive(e);
 }
 function trackUp(e){
-  if(mode==='calib'||!down.has(e.code)){return;}
+  if(!down.has(e.code)){return;}
   const lit=performance.now()-(downAt.get(e.code)??0);
   if(lit<MIN_LIT_MS){ const stamp=downAt.get(e.code);setTimeout(()=>{if(downAt.get(e.code)===stamp){downAt.delete(e.code);trackUp(e);}},MIN_LIT_MS-lit);return; }
   down.delete(e.code); downAt.delete(e.code);
@@ -797,8 +790,8 @@ listen(stage,'focus',()=>{element('focus-status').textContent='Listening · Tab 
 listen(window,'storage',e=>{if(e.key===STORE||e.key===null){stats=readStats();if(!preview){renderStats(mode);}}});
 const resizeObserver=typeof ResizeObserver==='undefined'?null:new ResizeObserver(()=>{if(layout){paint();}});
 resizeObserver?.observe(root);
-function focusPractice(){if(!preview||mode==='calib'||mode==='calib-done'){stage.focus({preventScroll:true});}}
-function refresh(){if(mode==='calib'){renderCalib();}else if(preview){paint();}else{next();}}
+function focusPractice(){if(!preview){stage.focus({preventScroll:true});}}
+function refresh(){if(preview){paint();}else{next();}}
 
 function next(){
   cancelTransition();
@@ -965,108 +958,24 @@ function handleChordMode(e){
 listen(root,'keydown',e=>{
   if(e.isComposing || e.defaultPrevented){return;}
   if(e.target.closest('button,a,input,textarea,select,summary,[contenteditable=true]')){return;}
-  if(preview&&mode!=='calib'&&mode!=='calib-done'){return;}
+  if(preview){return;}
   if(e.target!==stage){return;}
   if(e.code==='Tab'){return;}
-  if(e.code==='Escape' && mode!=='calib'){releaseCapture();stage.blur();return;}
+  if(e.code==='Escape'){releaseCapture();stage.blur();return;}
   if(advancing){e.preventDefault();return;}
-  if(!layout||(!current&&mode!=='calib'&&mode!=='calib-done')){return;}
+  if(!layout||!current){return;}
   if(e.target.matches('textarea,input,select')){return;}
   element('last').textContent=`last key: ${e.code} (${e.key}) ${modString(modsFromEvent(e))}`;
   learnGlyph(e);
   if(!e.repeat){trackDown(e);}
-  if(mode==='calib'){handleCalib(e);} else if(mode==='calib-done'){e.preventDefault();finishCalib(false);} else if(mode==='keys'){handleKeysMode(e);} else if(mode==='code'){handleCodeMode(e);} else if(mode==='nav'){handleNavMode(e);} else {handleChordMode(e);}
-  if(!preview&&mode!=='calib'&&mode!=='calib-done'){renderStats(mode);}
+  if(mode==='keys'){handleKeysMode(e);} else if(mode==='code'){handleCodeMode(e);} else if(mode==='nav'){handleNavMode(e);} else {handleChordMode(e);}
+  renderStats(mode);
 });
 
-/* ---------- thumb calibration ---------- */
-let calib=null;
-function pickProbe(){
-  const used=layout.layers.map((l,i)=>l.used?i:-1).filter(i=>i>=0);
-  for(let pos=0;pos<layout.perLayer;pos++){
-    const outs=used.map(L=>effective(layout,L,pos).def);
-    if(!outs.every(d=>d.kind==='key'&&!hasMods(d.mods)&&d.hid<224)){continue;}
-    const codes=outs.map(d=>d.info.codes[0]);
-    if(new Set(codes).size!==codes.length){continue;}
-    const byCode=new Map(); outs.forEach((d,i)=>d.info.codes.forEach(c=>byCode.set(c,used[i])));
-    return {pos,label:glyphFor(outs[used.indexOf(layout.defaultLayer)].info),byCode};
-  }
-  return null;
-}
-function startCalib(){
-  cancelTransition();stage.hidden=false;
-  const probe=pickProbe();
-  if(!probe){stage.innerHTML='<div class="desc">No probe key found: this layout has no key that differs on every layer.</div>';return;}
-  mode='calib'; calib={step:0,own:null,results:{},probe};
-  root.querySelectorAll('[data-trainer-id="tabs"] button').forEach(x=>x.setAttribute('aria-pressed','false'));
-  renderLangs(); renderCalib();
-}
-function renderCalib(){
-  const s=RAISE_SLOTS[calib.step]; const {probe}=calib;
-  stage.innerHTML=`<div class="eyebrow"><span>calibrate thumbs</span><span>step ${calib.step+1} of ${RAISE_SLOTS.length}</span></div>
-    <div class="desc">${s.name} <span class="badge layer">${s.mark}</span></div>
-    <div class="hint">Hold that thumb key, press <b>${escapeHtml(probe.label)}</b>, release both. Esc cancels.</div>`;
-  currentMarks=new Map(); showLayer=layout.defaultLayer; renderBoard(layout,showLayer,currentMarks);
-  root.querySelectorAll('[data-trainer-id="board"] .key').forEach(el=>el.classList.toggle('target',el.dataset.slot===s.slot));
-}
-function handleCalib(e){
-  if(e.repeat){return;}
-  e.preventDefault();
-  if(e.code==='Escape'){ finishCalib(false); return; }
-  const {probe}=calib;
-  if(isModifierCode(e.code)||!probe.byCode.has(e.code)){ calib.own=e.code; return; }
-  const layer=probe.byCode.get(e.code);
-  calib.results[RAISE_SLOTS[calib.step].slot]={own:calib.own,layer:layer===layout.defaultLayer?null:layer};
-  calib.own=null; calib.step++;
-  if(calib.step>=RAISE_SLOTS.length){finishCalib(true);} else {renderCalib();}
-}
-function thumbSignature(def,depth=0){
-  if(depth>4){return null;}
-  if(def.kind==='key'&&!hasMods(def.mods)){return {own:def.info.codes,layer:null};}
-  if(def.kind==='dualMod'){return {own:MOD_HIDS[def.mod]?.flatMap(h=>HID.get(h).codes)??[],layer:null};}
-  if(def.kind==='osm'){return {own:HID.get(224+def.mod)?.codes??[],layer:null};}
-  if(def.kind==='super'){const action=layout.superkeys[def.index]?.hold;return action?thumbSignature(action,depth+1):null;}
-  if(def.kind==='dualLayer'||def.kind==='osl'||def.kind==='layerShift'||def.kind==='layerLock'||def.kind==='layerMove'){return {own:null,layer:def.layer};}
-  return null;
-}
-function finishCalib(apply){
-  if(apply){
-    const taken=new Set(); const map={}; const matched=new Set(); const lines=[];
-    RAISE_SLOTS.forEach(s=>{
-      const r=calib.results[s.slot];
-      const match=thumbPositions(s.side).find(p=>{
-        if(taken.has(p)){return false;}
-        const sig=thumbSignature(layout.layers[layout.defaultLayer].keys[p]); if(!sig){return false;}
-        const ownOk=r.own?(sig.own?.includes(r.own)??false):sig.own===null;
-        return ownOk&&sig.layer===r.layer;
-      });
-      if(match!==undefined){taken.add(match);map[s.slot]=match;matched.add(s.slot);}
-    });
-    RAISE_SLOTS.forEach(s=>{
-      if(s.slot in map){return;}
-      const r=calib.results[s.slot];
-      if(r.layer===null&&!r.own){map[s.slot]=null;return;}
-      const guess=taken.has(s.pos)?thumbPositions(s.side).find(p=>!taken.has(p)):s.pos;
-      if(guess!==undefined){taken.add(guess);map[s.slot]=guess;}
-    });
-    RAISE_SLOTS.forEach(s=>{
-      const r=calib.results[s.slot];
-      const found=r.layer!==null?`holds ${layout.layers[r.layer].name}`:(r.own?`sends ${r.own}`:'sends nothing and holds no visible layer');
-      const silent='invisible to the page (disabled in the layout, or an empty layer)';
-      const status=matched.has(s.slot)?`slot ${map[s.slot]}`:(map[s.slot]===null?silent:'no matching key in the layout, kept the guess');
-      lines.push(`<li><b>${s.name}</b>: ${escapeHtml(found)}, ${status}</li>`);
-    });
-    prefs.thumbMap=map; savePrefs();
-    stage.innerHTML=`<div class="eyebrow"><span>calibration saved</span></div><ul class="hint" style="margin:0;padding-left:18px">${lines.join('')}</ul><div class="hint">Press any key to continue.</div>`;
-    mode='calib-done'; calib=null; paint(); return;
-  }
-  calib=null; if(preview){mode='keys';stage.hidden=true;element('calib').focus();paint();}else{setMode(initialMode);}
-}
 function setMode(m){
   mode=m; root.querySelectorAll('[data-trainer-id="tabs"] button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===m)));
   Object.assign(session,{done:0,errors:0,lats:[],keys:0,optimal:0}); renderLangs(); next(); focusPractice();
 }
-element('calib').addEventListener('click',()=>{startCalib();focusPractice();});
 element('tabs').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b){return;}
   root.querySelectorAll('[data-trainer-id="tabs"] button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
@@ -1094,7 +1003,6 @@ element('resume').addEventListener('click',focusPractice);
 function applyLayout(json,source){
   const parsed=parseLayout(json);
   layout=parsed; keyItems=buildKeyItems(parsed);
-  element('calib').hidden=!isRaise(parsed);
   element('layoutName').textContent=`${parsed.product||parsed.name} · ${parsed.layers.filter(l=>l.used).length} layers · ${keyItems.length} drillable keys`;
   const ll=element('layerlist'); ll.innerHTML='';
   parsed.layers.forEach((l,i)=>{ if(!l.used){return;} const b=document.createElement('button'); b.dataset.layer=i; b.textContent=l.name; ll.appendChild(b); });
