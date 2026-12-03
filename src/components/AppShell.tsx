@@ -71,7 +71,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
       <main id="main-content" tabIndex={-1}>{children}</main>
       <footer className="site-footer">
-        <div className="footer-bottom"><span className="footer-credit">Made with <span role="img" aria-label="love">❤️</span> by <a href="https://jaume-nicolau.vercel.app" target="_blank" rel="noopener noreferrer">Jaume<span className="sr-only"> (opens in a new tab)</span></a> · not affiliated with Dygma</span><nav aria-label="Legal"><Link href="/privacy">Privacy & storage</Link><Link href="/terms">Terms</Link><Link href="/legal">Legal notice</Link><Link href="/credits">Credits & licenses</Link></nav></div>
+        <div className="footer-bottom"><span className="footer-credit">Made with <span role="img" aria-label="love">❤️</span> by <a href="https://jaumenicolau.dev" target="_blank" rel="noopener noreferrer">Jaume<span className="sr-only"> (opens in a new tab)</span></a> · not affiliated with Dygma</span><nav aria-label="Legal"><Link href="/privacy">Privacy & storage</Link><Link href="/terms">Terms</Link><Link href="/legal">Legal notice</Link><Link href="/credits">Credits & licenses</Link></nav></div>
       </footer>
       <dialog ref={dialog} className="shortcut-dialog" aria-labelledby="shortcut-title" onClick={(event) => { if (event.target === dialog.current) dialog.current.close(); }}>
         <div className="dialog-heading"><h2 id="shortcut-title">Keyboard shortcuts</h2><button className="icon-button" onClick={() => dialog.current?.close()} aria-label="Close keyboard shortcuts"><X size={19} /></button></div>
