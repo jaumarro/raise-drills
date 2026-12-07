@@ -10,6 +10,7 @@ import './globals.css';
 import { LayoutProvider } from '../components/LayoutProvider';
 import { AppShell } from '../components/AppShell';
 import { AUTHOR, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from './site';
+import { Analytics } from '@vercel/analytics/next';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -23,5 +24,5 @@ export const metadata: Metadata = {
 };
 const themeScript = `(function(){try{var t=localStorage.getItem('raise.theme.v1')||'system';document.documentElement.dataset.theme=t==='light'||t==='dark'?t:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';}catch(e){document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';}})()`;
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html: themeScript}} /></head><body><LayoutProvider><AppShell>{children}</AppShell></LayoutProvider></body></html>;
+  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html: themeScript}} /></head><body><LayoutProvider><AppShell>{children}</AppShell></LayoutProvider><Analytics /></body></html>;
 }
